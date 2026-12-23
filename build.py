@@ -1,0 +1,374 @@
+"""Builds one page per IPO: ipo/<name>/index.html, plus ipo/pages.json and sitemap.xml.
+Run: python3 build.py            (reads the live IPO data)
+     python3 build.py ipo.json   (reads a local copy)
+Website, logo and company description that the exchange does not publish go in companies.json."""
+import datetime as dt
+import html
+import json
+import re
+import sys
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+SRC = "https://raw.githubusercontent.com/marketmiint/marketmiint.github.io/ipo/ipo.json"
+SITE = "https://ipovise.in"
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+HOME = (ROOT / "index.html").read_text()
+
+EXTRA = """
+h1{margin-top:20px}.tags{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.tags b{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid #444;color:#fff}.tags b.live{color:#3ddc84;border-color:#3ddc84}
+html{scroll-behavior:smooth}.c{scroll-margin-top:12px;padding:18px}.c h2{color:var(--ink)}
+.kv{display:block}.kv dt,.kv dd{margin:0;padding:0;border:0}.kv>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.kv dt{color:var(--mute);min-width:0}.kv dt small{display:block;font-size:12px}.kv dd{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}.kv dd small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.v{border:1.5px dashed var(--count);display:flex;flex-direction:column;gap:10px;align-items:flex-start}.v .seal{font-size:19px;padding:10px 16px}.v .why{font-size:15px;max-width:none}
+.tl{list-style:none;display:grid;grid-template-columns:repeat(4,1fr)}.tl li{border-top:4px solid #333;padding:10px 4px 0 0;min-width:0}.tl li.done{border-color:#3ddc84}.tl span,.tl small{display:block;color:#a0a2a8;font-size:12px}.tl b{font:600 16px var(--mono)}
+.bars>div{display:grid;grid-template-columns:1fr 64px;gap:2px 10px;margin-bottom:12px}.bars span{grid-column:1/-1;font-size:13px;color:var(--mute)}.bars i{position:relative;height:12px;align-self:center;background:var(--soft);border-radius:6px}.bars u{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:6px}.bars em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.bars b{font:600 14px var(--mono);text-align:right}.bars .sm{padding-left:16px;opacity:.75}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}.strip div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}.strip span{display:block;font-size:12px;color:var(--mute)}.strip b{font:600 19px var(--mono)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}.two>div{display:grid;gap:14px;min-width:0}.side{position:sticky;top:14px}@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
+.now{background:#141517;color:#fff;border-radius:18px;padding:24px;margin-top:18px}.now h1{margin:0 0 4px}.now .big1{font:600 34px/1.2 var(--mono);color:#3ddc84}.now .tl{margin-top:20px}.now .dash{color:#a0a2a8}
+:root[data-theme=dark] .now{background:#1d1f23}
+.co{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.co>div{min-width:0}.co a{color:inherit;opacity:.85;font-size:14px;overflow-wrap:anywhere}.co .logo{background:#fff;color:#111;border-radius:12px;width:96px;height:56px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;padding:6px}.co .logo img{max-width:100%;max-height:100%}
+.intro{font-size:17px;margin:18px 0 0;max-width:720px}.toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.toc a{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 14px;text-decoration:none;font-size:14px}
+.money{text-align:center;padding:26px 18px}.money .amt{font:600 clamp(32px,11vw,46px)/1.15 var(--mono)}.step{display:flex;gap:14px;justify-content:center;align-items:center;margin:14px 0}.step button{width:48px;height:48px;font-size:22px}.step input{width:70px;height:48px;text-align:center;font:600 20px var(--mono);border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.scroll{overflow-x:auto}table.quota{display:table!important;width:100%;margin:0;border-collapse:collapse;border-spacing:0;font-size:14px}table.quota thead{display:table-header-group!important}table.quota tbody{display:table-row-group!important}table.quota tr{display:table-row!important;background:none;border:0;margin:0;padding:0}table.quota th,table.quota td{display:table-cell!important;width:auto;margin:0;padding:8px 4px;background:none!important;border-radius:0;border-bottom:1px solid #8883;text-align:right;vertical-align:top;font-family:var(--body);font-size:inherit}table.quota th:first-child{text-align:left}table.quota small{display:block;font-weight:400;opacity:.65}table.quota thead th{font-size:12px;opacity:.65}table.quota .sm th{padding-left:16px;font-weight:400}table.quota .sm td{opacity:.7}table.quota .tot *{font-weight:700}table.quota td{white-space:nowrap}table.quota td::before{content:none!important}@media(max-width:480px){table.quota{font-size:12px}}
+#c p{margin:0 0 12px}#c a,#a a{text-decoration:underline}#f details{border-top:1px solid #8883;padding:10px 0}#f summary{cursor:pointer;font-weight:600}#f p{margin:8px 0 0}.asof{margin-top:24px}
+"""
+
+JS = """const $=i=>document.getElementById(i),B=document.body.dataset;
+const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+const gap=d=>Math.round((Date.parse(d)-Date.parse(today))/864e5),days=n=>n===1?'1 day':n+' days';
+const long=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+function now(){const o=B.open,c=B.close,a=B.allot,l=B.list;let st='Closed',t,big,d='';
+ if(today<o){st='Upcoming';t='Applications open in';big=days(gap(o));d=long(o)}
+ else if(today<=c){st='Open';t='Applications close';big=gap(c)?'in '+days(gap(c)):'today';d=long(c)}
+ else if(a&&today<=a){t='Allotment';big=gap(a)?'in '+days(gap(a)):'today';d=long(a)}
+ else if(l&&today<l){t='Listing';big='in '+days(gap(l));d=long(l)}
+ else if(l){st='Listed';t='Listing result';big=B.gain?(+B.gain>0?'+':'')+B.gain+'%':'Listed';d=B.gain?'Against the issue price, on '+long(l):'Listed on '+long(l)}
+ else{t='Applications';big='Closed';d='Listing date is not announced yet'}
+ $('st').textContent=st;$('st').className=st==='Open'?'live':'';$('when').textContent=t;$('big').textContent=big;$('date').textContent=d;
+ document.querySelectorAll('.tl li[data-d]').forEach(li=>li.classList.toggle('done',li.dataset.d<=today))}
+now();
+const one=+B.one,lot=+B.lot,min=+B.min,sme=B.sme==='1',big=+B.big;
+if($('n')){const set=v=>{const n=Math.min(500,Math.max(min,Math.floor(+v)||min));$('n').value=n;$('amt').textContent='\\u20b9'+(n*one).toLocaleString('en-IN');
+ $('info').textContent=n+(n>1?' lots, ':' lot, ')+(n*lot).toLocaleString('en-IN')+' shares'+(B.trust==='1'?'':', '+(n*one<=200000&&!sme?'Retail':sme&&n===min?'Individual investor':n<big?'Small HNI':'Big HNI'))};
+ $('less').onclick=()=>set(+$('n').value-1);$('more').onclick=()=>set(+$('n').value+1);$('n').onchange=e=>set(e.target.value)}
+addEventListener('click',e=>{const tip=e.target.closest('[data-tip]'),m=e.target.closest('[data-mode]');document.querySelector('.tip')?.remove();
+ if(tip){const p=document.createElement('p');p.className='tip';p.setAttribute('role','status');p.textContent=tip.dataset.tip;document.body.append(p)}
+ if(m){document.documentElement.dataset.theme=m.dataset.mode;try{localStorage.setItem('ipowise.theme',m.dataset.mode)}catch(x){}mode()}});
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.tip')?.remove()});
+function mode(){document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===document.documentElement.dataset.theme))}
+mode();
+"""
+
+THEME = """<script>let T;try{T=localStorage.getItem('ipowise.theme')}catch(e){}
+document.documentElement.dataset.theme=T||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')</script>"""
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+def url(u):
+    return u if isinstance(u, str) and u.startswith("https://") else None
+
+
+def inr(n):
+    """1234567 -> 12,34,567"""
+    s = str(int(round(n)))
+    head, tail = s[:-3], s[-3:]
+    head = re.sub(r"(\d)(?=(\d\d)+$)", r"\1,", head)
+    return (head + "," if head else "") + tail
+
+
+def cr(n):
+    v = n / 1e7
+    return "₹" + (inr(v) if v >= 100 else f"{v:.2f}".rstrip("0").rstrip(".")) + " cr"
+
+
+def money(n):
+    return "₹" + (inr(n) if n == int(n) else f"{n:,.2f}")
+
+
+def dash(why):
+    return f'<button class="dash" data-tip="{esc(why)}" title="{esc(why)}" aria-label="{esc(why)}">–</button>'
+
+
+def day(d, fmt="%-d %b"):
+    return dt.date.fromisoformat(d).strftime(fmt)
+
+
+def kv(rows):
+    return '<dl class="kv">' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows) + "</dl>"
+
+
+def link(u, text):
+    return f'<a href="{esc(u)}" target="_blank" rel="noopener">{text}</a>'
+
+
+def short(name):
+    return re.sub(r"\s+(Private\s+)?(Limited|Ltd\.?)$", "", name.strip(), flags=re.I)
+
+
+def lot_plan(r):
+    """(cost of one lot, smallest lots, most retail lots, first big-HNI lots) or None"""
+    if not (r.get("price") and r.get("lot")):
+        return None
+    one = r["price"] * r["lot"]
+    retail = max(1, int(200000 // one))
+    big = int(1000000 // one) + 1
+    low = max(2, int(200000 // one) + 1) if r.get("sme") else 1     # SME: at least 2 lots and above ₹2 lakh
+    return one, low, retail, max(big, low + 1)
+
+
+def trust(r):
+    return bool(re.search(r"\b(InvIT|REIT)\b", r["name"], re.I))
+
+
+def share(x):
+    return "under 1%" if x < 0.01 else f"{x * 100:.0f}%"
+
+
+def quota(r):
+    offers, price = r.get("offers"), r.get("price")
+    if not offers or not price:
+        return None
+    text = r.get("size_text") or ""
+    m = re.search(r"anchor(?:\s+investor)?(?:\s+(?:allocation|reservation))?\s+portion\s+(?:of\s+)?([\d,]{5,})", text, re.I)
+    anchor = float(m.group(1).replace(",", "")) if m else 0
+    net = sum(n for _, _, n in offers)
+    factor, scaled = 1.0, False
+    if re.search(r"\bRs\.?|₹", text) and r.get("size"):          # issue fixed in rupees: share counts follow the final price
+        f = (r["size"] * 1e7 / price - anchor) / net
+        if 0.85 <= f <= 1.02:
+            factor, scaled = f, True
+    total = anchor + net * factor
+    split = r.get("split") or {}
+    rows = []
+    fund = trust(r)
+    if anchor:
+        rows.append(("", "Anchor investors", "Big funds, filled before opening", anchor, True))
+    for sr, name, n in offers:
+        label, note = {"1": ("Big institutions (QIB)", "Without anchor" if anchor else ""),
+                       "2": ("Wealthy investors (NII)", "Above ₹2 lakh"),
+                       "3": ("Small investors (Retail)", "Up to ₹2 lakh")}.get(sr, (None, ""))
+        if fund and sr == "2":
+            label, note = "Other investors", ""
+        if not label:
+            label = "Employees" if "mployee" in name else "Shareholders" if "hareholder" in name else name
+        rows.append(("", label, note, n * factor, True))
+        if sr == "2":
+            for k, lab in (("big", "NII, above ₹10 lakh"), ("small", "NII, ₹2 to 10 lakh")):
+                if k in split:
+                    rows.append(("sm", lab, "Part of NII", split[k][0] * factor, False))
+    body = "".join(f'<tr class="{c}"><th scope="row">{esc(lab)}<small>{esc(note)}</small></th><td>{share(q / total) if pct else ""}</td><td>{inr(q)}</td><td>{cr(q * price)}</td></tr>'
+                   for c, lab, note, q, pct in rows)
+    body += f'<tr class="tot"><th scope="row">Total</th><td>100%</td><td>{inr(total)}</td><td>{cr(total * price)}</td></tr>'
+    foot = [f"Value counted at {money(price)}." if scaled else f"Share counts as published by the exchange; value counted at {money(price)}."]
+    if not anchor:
+        foot.append("Anchor investors are not included because the exchange does not state their share.")
+    if not any(sr not in ("1", "2", "3") for sr, _, _ in offers):
+        foot.append("No separate quota for employees or existing shareholders is listed.")
+    return ('<div class="scroll"><table class="quota"><thead><tr><th>Group</th><th>Share</th><th>Shares offered</th><th>Value</th></tr></thead><tbody>'
+            + body + f'</tbody></table></div><p class="stamp">{" ".join(foot)}</p>')
+
+
+def bars(r):
+    cats, split = r.get("cats") or {}, r.get("split") or {}
+    rows = []
+    for k, label in (("qib", "Big institutions (QIB)"), ("nii", "Wealthy investors (NII)"), ("retail", "Small investors (Retail)")):
+        if cats.get(k) is not None:
+            rows.append(("", label, cats[k]))
+            if k == "nii":
+                for s, lab in (("big", "NII, above ₹10 lakh"), ("small", "NII, ₹2 to 10 lakh")):
+                    if s in split and split[s][1] is not None:
+                        rows.append(("sm", lab, split[s][1]))
+    if r.get("sub"):
+        rows.append(("", "Total", r["sub"]))
+    if not rows:
+        return None
+    top = max(6, max(v for _, _, v in rows))
+    return ('<div class="bars">' + "".join(
+        f'<div><span class="{c}">{lab}</span><i><u style="width:{v / top * 100:.1f}%"></u><em style="left:{100 / top:.2f}%"></em></i><b>{v:.2f}x</b></div>'
+        for c, lab, v in rows) + "</div>")
+
+
+def colour(t):
+    return ("var(--bad)" if re.match(r"(strong )?avoid", t, re.I) else "var(--warn)" if re.search("risk", t, re.I)
+            else "var(--strong)" if re.match("strong", t, re.I) else "var(--good)")
+
+
+def verdict(r, join):
+    lock = re.search(r"const LOCK='(<svg.*?</svg>)'", HOME).group(1)
+    if r.get("sealed"):
+        return (f'<span class="seal">{lock}Verdict sealed</span><p class="stamp">Opens to everyone once the shares list</p>'
+                f'<a class="unlock" href="{join}" target="_blank" rel="noopener">{lock}Unlock from ₹499 a month</a>')
+    v = r.get("verdict")
+    if not v:
+        return "<p>No verdict for this IPO yet.</p>"
+    m = re.match(r"((?:strong )?(?:apply|avoid))\b[\s,:-]*(.*)$", v["text"], re.I)
+    head, rest = (m.group(1), m.group(2).strip("()")) if m else (v["text"], "")
+    notes = "".join(f'<span class="why">{esc(t[0].upper() + t[1:])}</span>' for t in (rest, v.get("why")) if t)
+    return f'<span class="vd" style="--c:{colour(v["text"])}">{esc(head)}</span>{notes}<p class="stamp">Posted {day(v["on"])}</p>'
+
+
+def page(r, co, chrome):
+    name, sme = r["name"], r.get("sme")
+    o, c, a, l = r["open"], r["close"], r.get("allot"), r.get("list")
+    price, low, lot = r.get("price"), r.get("low"), r.get("lot")
+    band = (f"{money(low)} to {money(price)}" if low and price and low < price else money(price)) if price else None
+    plan = lot_plan(r)
+    web, logo = url(co.get("web")), url(co.get("logo"))
+    initials = "".join(w[0] for w in name.split()[:2]).upper()
+    img = (f'<img src="{esc(logo)}" alt="{esc(name)} logo" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'{esc(initials)}\'">' if logo else esc(initials))
+    webname = re.sub(r"^https://(www\.)?|/$", "", web) if web else None
+    sub = f'{link(web, esc(webname) + " ↗")}' if web else f'{"SME" if sme else "Mainboard"} IPO'
+    facts = []
+    if o:
+        facts.append(f"{esc(name)} IPO opens on {day(o, '%-d %B')} and closes on {day(c, '%-d %B')}.")
+    listed = bool(l) and l < dt.datetime.now(IST).date().isoformat()
+    if listed:
+        facts = [f"{esc(name)} IPO opened on {day(o, '%-d %B')} and closed on {day(c, '%-d %B')}. The shares listed on {day(l, '%-d %B')}."]
+    elif a and l:
+        facts.append(f"Allotment is expected on {day(a, '%-d %B')} and listing on {day(l, '%-d %B')}.")
+    steps = "".join(f'<li data-d="{d or "9999"}"><span>{t}</span><b>{day(d) if d else dash(t + " date is not announced yet")}</b><small>{day(d, "%a") if d else ""}</small></li>'
+                    for t, d in (("Opens", o), ("Closes", c), ("Allotment", a), ("Listing", l)))
+    strip = [("Price band" if low and price and low < price else "Price", band or dash("Price not announced yet")),
+             (f"One lot, {inr(lot)} shares" if lot else "One lot", money(plan[0]) if plan else dash("Price or lot size not announced yet")),
+             ("Issue size", "₹" + f"{r['size']:,.2f}".rstrip("0").rstrip(".") + " cr" if r.get("size") else dash("Issue size not published yet")),
+             ("Face value", money(r["face"]) if r.get("face") else dash("The exchange has not published the face value for this IPO"))]
+    sections, toc = [], []
+
+    def section(i, short_title, title, body, cls=""):
+        toc.append(f'<a href="#{i}">{short_title}</a>')
+        sections.append(f'<section class="c{cls}" id="{i}">' + (f"<h2>{title}</h2>" if title else "") + body + "</section>")
+
+    if plan:
+        one, smallest, retail, big = plan
+        section("money", "Money needed", "", f'<p class="stamp">Money needed to apply</p><p class="amt" id="amt">{money(one * smallest)}</p>'
+                f'<div class="step"><button id="less" aria-label="One lot less">−</button><input id="n" value="{smallest}" inputmode="numeric" aria-label="Number of lots"><button id="more" aria-label="One lot more">+</button></div>'
+                f'<p id="info">{smallest} lot{"s" if smallest > 1 else ""}, {inr(smallest * lot)} shares{"" if trust(r) else ", Individual investor" if sme else ", Retail"}</p>', " money")
+    q = quota(r)
+    section("q", "Quota", "Quota: who gets how many shares", q or "<p>The exchange has not published the quota for this IPO" + (" yet." if dt.date.fromisoformat(o) >= dt.datetime.now(IST).date() else ".") + "</p>")
+    b = bars(r)
+    if b:
+        times = f"<p>Investors have asked for {r['sub']:.2f} times the shares on offer.</p>" if r.get("sub") else ""
+        stamp = f'The mark is 1x, where every share on offer has been asked for. Updated {dt.datetime.fromisoformat(r["at"]).strftime("%-d %B, %-I:%M %p")}.'
+        section("s", "Subscription", "Subscription" + (" so far" if dt.date.fromisoformat(c) >= dt.datetime.now(IST).date() else ""), times + b + f'<p class="stamp">{stamp}</p>')
+    else:
+        section("s", "Subscription", "Subscription", "<p>" + ("Applications have not opened yet." if dt.datetime.now(IST).date().isoformat() < o else "No demand figure is published for this IPO.") + "</p>")
+    if plan and not trust(r):
+        row = lambda t, n: (f"{t}<small>{n} lot{'s' if n > 1 else ''}, {inr(n * lot)} shares</small>", money(n * plan[0]))
+        _, smallest, retail, big = plan
+        if sme:
+            rows = [row("Individual, minimum", smallest), row("HNI, minimum", smallest + 1), row("Big HNI, minimum", big)]
+        else:
+            rows = [row("Retail, minimum", 1), row("Retail, maximum", retail), row("Small HNI, minimum", retail + 1), row("Big HNI, minimum", big)]
+        section("l", "Lot sizes", "Lot sizes and amounts", kv(rows))
+    text = (r.get("size_text") or "").lower()
+    fresh, ofs = "fresh" in text, "offer for sale" in text
+    about = [("Board", "SME" if sme else "Mainboard")]
+    if fresh and ofs:
+        about.append(("Type of issue", "New and existing shares<small>Part of the money goes to the company, part to owners who are selling.</small>"))
+    elif fresh:
+        about.append(("Type of issue", "All new shares<small>The money goes to the company. No existing owner is selling.</small>"))
+    elif ofs:
+        about.append(("Type of issue", "Existing shares only<small>The money goes to the owners who are selling, not to the company.</small>"))
+    if co.get("value_cr") and price:
+        about.append((f"Company value at {money(price)}", f"About ₹{inr(co['value_cr'])} crore"))
+    if r.get("sector"):
+        about.append(("Industry", esc(r["sector"])))
+    section("a", "About the IPO", "About this IPO", kv(about))
+    registrar = r.get("registrar")
+    reg = short(registrar) if registrar else None
+    check = next((u for k, u in (("mufg", "https://in.mpms.mufg.com/Initial_Offer/public-issues.html"), ("intime", "https://in.mpms.mufg.com/Initial_Offer/public-issues.html"),
+                                 ("kfin", "https://ipostatus.kfintech.com/"), ("bigshare", "https://ipo.bigshareonline.com/ipo_status.html")) if reg and k in reg.lower()), None)
+    missing = "The exchange has not published this for this IPO"
+    company = [("Company website", link(web, esc(webname)) if web else dash("The exchange does not publish company websites and this one has not been added yet")),
+               ("Registrar", esc(reg) if reg else dash(missing)),
+               ("Lead manager" + ("s" if len(r.get("lead") or []) > 1 else ""), "<br>".join(esc(short(x)) for x in r["lead"]) if r.get("lead") else dash(missing)),
+               (f"Check allotment{' (from ' + day(a) + ')' if a else ''}", link(check, "Registrar page") if check else dash("The registrar's allotment page is not known for this IPO yet"))]
+    for label, key in (("Full prospectus", "rhp"), ("Price ratios", "ratios"), ("Big investors who bought early", "anchor_doc")):
+        company.append((label, link(url(r.get(key)), "Download from NSE") if url(r.get(key)) else dash(missing)))
+    intro = f"<p>{esc(co['about'])}</p>" if co.get("about") else '<p class="stamp">A short description of the company has not been added yet.</p>'
+    section("c", "Company", "What the company does", intro + kv(company))
+    faq = [("What is the last time to apply?", f"{day(c, '%-d %B %Y')}. The UPI request must be approved by 5:00 PM that day.")]
+    if plan:
+        faq.append(("What is the least money needed?", f"{money(plan[0] * plan[1])}, which is {plan[1]} lot{'s' if plan[1] > 1 else ''} of {inr(lot)} shares at {money(price)}."))
+    faq.append(("When will I know if I got shares?", f"Allotment {'was' if listed else 'is expected on'} {day(a, '%-d %B %Y')}. Check it on the registrar's page using your PAN." if a else "The allotment date is not announced yet."))
+    faq.append(("When do the shares start trading?", f"{'Shares started trading' if listed else 'Listing is expected'} on {day(l, '%-d %B %Y')}." if l else "The listing date is not announced yet."))
+    section("f", "Questions", "Common questions", "".join(f"<details><summary>{q_}</summary><p>{a_}</p></details>" for q_, a_ in faq))
+
+    title = f"{name} IPO: dates, price, lot size, subscription | ipovise"
+    desc = f"{name} IPO {'(SME) ' if sme else ''}opens {day(o, '%-d %b %Y')}, closes {day(c, '%-d %b %Y')}. " + (f"Price {band}. " if band else "") + "Quota, subscription, allotment and listing dates."
+    here = f"{SITE}/ipo/{r['slug']}/"
+    data = {"open": o, "close": c, "allot": a or "", "list": l or "", "gain": "" if r.get("listed_pct") is None else r["listed_pct"], "sme": 1 if sme else 0,
+            "one": plan[0] if plan else 0, "lot": lot or 0, "min": plan[1] if plan else 1, "big": plan[3] if plan else 0, "trust": 1 if trust(r) else 0}
+    money_box = sections.pop(0) if plan else ""
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}"><link rel="canonical" href="{here}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{here}"><meta property="og:image" content="{SITE}/apple-touch-icon.png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+{THEME}<link rel="stylesheet" href="/ipo/page.css?v={chrome['v']}"></head>
+<body {" ".join(f'data-{k}="{v}"' for k, v in data.items())}><main>
+<header><a class="brand" href="/">{chrome['logo']}</a><div class="right"><a href="/">All IPOs</a><div class="mode" role="group" aria-label="Page colours"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div></div></header>
+<div class="now"><div class="co"><span class="logo">{img}</span><div><h1>{esc(name)} IPO</h1>{sub}</div></div>
+<div class="tags"><b id="st">IPO</b><b>{"SME" if sme else "Mainboard"}</b></div><p id="when">Applications open</p><p class="big1" id="big">{day(o)}</p><p id="date">Closes {day(c)}</p><ol class="tl">{steps}</ol></div>
+<p class="intro">{" ".join(facts)}</p>
+<nav class="toc" aria-label="Jump to">{"".join(toc)}</nav>
+<div class="strip">{"".join(f"<div><span>{k}</span><b>{v}</b></div>" for k, v in strip)}</div>
+<div class="two"><div>{money_box}{"".join(sections)}</div><aside class="side"><section class="c v"><h2>My verdict</h2>{verdict(r, chrome['join'])}</section></aside></div>
+<p class="stamp asof">Figures come from the stock exchange. Check the prospectus before applying.</p>
+</main><script src="/ipo/page.js?v={chrome['v']}"></script></body></html>
+"""
+
+
+def main():
+    if len(sys.argv) > 1:
+        feed = json.loads(Path(sys.argv[1]).read_text())
+    else:
+        with urllib.request.urlopen(f"{SRC}?t={int(dt.datetime.now().timestamp())}", timeout=60) as res:
+            feed = json.load(res)
+    if not feed.get("ipos"):
+        sys.exit("no IPOs in the data: nothing changed")
+    out = ROOT / "ipo"
+    out.mkdir(exist_ok=True)
+    store = out / "data.json"                 # every IPO ever seen, so a page stays after it leaves the list
+    kept = json.loads(store.read_text()) if store.exists() else {}
+    links = {}                                # name used by the home page -> page folder
+    for r in feed["ipos"]:
+        s = slug(r["name"])
+        old = kept.get(s)
+        if old and abs((dt.date.fromisoformat(r["open"]) - dt.date.fromisoformat(old["open"])).days) > 60:
+            s, old = f"{s}-{r['open'][:7]}", kept.get(f"{s}-{r['open'][:7]}")     # a later issue of the same company
+        row = {**{k: v for k, v in (old or {}).items() if v is not None and k not in ("verdict", "sealed")}, **{k: v for k, v in r.items() if v is not None or k in ("verdict",)}}
+        row["sealed"], row["slug"] = bool(r.get("sealed")), s
+        same = old and {k: v for k, v in old.items() if k != "at"} == {k: v for k, v in row.items() if k != "at"}
+        row["at"] = old["at"] if same else feed["updated"]
+        kept[s] = row
+        links[re.sub(r"[^a-z0-9]+", "-", f"{r['name']}-{r['open']}".lower())] = s
+    companies = json.loads((ROOT / "companies.json").read_text())
+    css = HOME[HOME.index("<style>") + 7:HOME.index("</style>")] + EXTRA
+    chrome = {"logo": re.search(r"LOGO='(<svg.*?</svg>)'", HOME, re.S).group(1),
+              "join": re.search(r"const JOIN='(https://[^']+)'", HOME).group(1),
+              "v": format(sum((i + 1) * ord(ch) for i, ch in enumerate(css + JS)) % 16 ** 8, "x")}
+    (out / "page.css").write_text(css)
+    (out / "page.js").write_text(JS)
+    for s, r in kept.items():
+        (out / s).mkdir(exist_ok=True)
+        (out / s / "index.html").write_text(page(r, companies.get(s, {}), chrome))
+    store.write_text(json.dumps(kept, ensure_ascii=False, indent=0, sort_keys=True) + "\n")
+    (out / "pages.json").write_text(json.dumps(links, separators=(",", ":"), sort_keys=True))
+    urls = [f"{SITE}/"] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
+    (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                                      + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>\n")
+    print("pages", len(kept))
+
+
+if __name__ == "__main__":
+    main()

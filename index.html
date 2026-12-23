@@ -203,7 +203,7 @@ function update(redrawPanel){keep();const $=i=>document.getElementById(i);if(!$(
  else{p.querySelector('[data-done]').textContent=done();$('sizel').textContent='Issue size at least: '+sizeText();$('size').setAttribute('aria-valuetext',sizeText());
   p.querySelectorAll('[data-set=preset]').forEach(b=>b.setAttribute('aria-pressed',F.preset===b.dataset.val))}}
 function setOpen(o){OPEN=o;const p=document.getElementById('panel');if(!p)return;p.hidden=!o;document.getElementById('fbtn').setAttribute('aria-expanded',o)}
-const link=o=>`<a href="#${slug(o)}">${esc(o.name)}</a>`;
+const link=o=>`<a href="${href(o)}">${esc(o.name)}</a>`;
 const tag=o=>o.sealed?seal('mini'):o.verdict?`<span class="tag" style="--c:${colour(o.verdict.text)}">${esc(split(o.verdict.text)[0])}</span>`:'<small>No verdict yet</small>';
 function todayBlock(){
  const all=DATA.ipos,h=(t,s)=>`<div class="h"><h2>${t}</h2><span>${s}</span></div>`;
@@ -225,7 +225,7 @@ const head=(title,right)=>`<header><a class="brand" href="#"><span>${LOGO}</span
 function results(){
  const q=Q.trim().toLowerCase();
  const rows=sorted(q?DATA.ipos.filter(o=>o.name.toLowerCase().includes(q)):found());
- const row=o=>`<tr><td><div class="first">${when(o)}<div><a href="#${slug(o)}">${esc(o.name)}</a>${o.sme?'<span class="sme">SME</span>':''}<div>${statusTag(o)}</div></div></div></td><td data-l="My verdict">${verdict(o)}</td><td class="wide" data-l="Opens">${day(o.open)}</td><td data-l="Closes">${day(o.close)}</td><td data-l="Price">${price(o)}</td><td data-l="One lot">${lotCost(o)}</td><td class="wide" data-l="Size">${size(o.size)}</td><td data-l="Demand">${demand(o)}${led(o)}</td><td data-l="Listing">${day(o.list)}${gain(o)}</td></tr>`;
+ const row=o=>`<tr><td><div class="first">${when(o)}<div><a href="${href(o)}">${esc(o.name)}</a>${o.sme?'<span class="sme">SME</span>':''}<div>${statusTag(o)}</div></div></div></td><td data-l="My verdict">${verdict(o)}</td><td class="wide" data-l="Opens">${day(o.open)}</td><td data-l="Closes">${day(o.close)}</td><td data-l="Price">${price(o)}</td><td data-l="One lot">${lotCost(o)}</td><td class="wide" data-l="Size">${size(o.size)}</td><td data-l="Demand">${demand(o)}${led(o)}</td><td data-l="Listing">${day(o.list)}${gain(o)}</td></tr>`;
  const body=rows.map(row).join('');
  const n=active().length,none=q?'No IPO name matches your search':n?'No IPOs match these filters':'No IPOs in the list yet';
  return `${q?`<p class="small">Searching all IPOs (filters not used), ${rows.length} found</p>`:n?`<p class="small">Showing ${rows.length} of ${DATA.ipos.length} IPOs</p>`:''}<table><thead><tr>${COLS.map(([n,k,w])=>`<th class="${w?'wide':''}" aria-sort="${K===k?(D>0?'ascending':'descending'):'none'}"><button data-k="${k}">${n}${K===k?(D>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="9">${none}</td></tr>`}</tbody></table>`}
@@ -263,9 +263,10 @@ function detail(o){
  sec('Lot sizes',lots(o))+
  sec('Company',dl([['Industry',o.sector?esc(o.sector):dash(late)],['Registrar (allotment)',o.registrar?esc(o.registrar):dash(late)],['Lead manager',o.lead?esc(o.lead.join(', ')):dash(late)],['Prospectus',o.rhp&&/^https:/.test(o.rhp)?`<a href="${esc(o.rhp)}" target="_blank" rel="noopener">Open the file</a>`:dash(late)]]))+
  '</div>'}
-let back=0;
-function draw(){if(!DATA)return;const id=location.hash.slice(1),o=DATA.ipos.find(i=>slug(i)===id);m.innerHTML=o?detail(o):list();document.title=o?o.name+' IPO: dates, price, lot size | ipovise':HOME}
-async function load(){try{const r=await fetch(SRC+'?t='+Math.floor(Date.now()/3e5));if(!r.ok)throw 0;DATA=await r.json();draw()}
+let back=0,PAGES={};
+const href=o=>PAGES[slug(o)]?`/ipo/${PAGES[slug(o)]}/`:'#'+slug(o);
+function draw(){if(!DATA)return;const id=location.hash.slice(1),o=DATA.ipos.find(i=>slug(i)===id);if(o&&PAGES[id])return location.replace(href(o));m.innerHTML=o?detail(o):list();document.title=o?o.name+' IPO: dates, price, lot size | ipovise':HOME}
+async function load(){try{const r=await fetch(SRC+'?t='+Math.floor(Date.now()/3e5));if(!r.ok)throw 0;const d=await r.json();PAGES=await fetch('/ipo/pages.json').then(p=>p.ok?p.json():{}).catch(()=>({}));DATA=d;draw()}
  catch(e){if(!DATA)m.innerHTML='<p class="note" role="alert">The IPO list could not be loaded. Check your internet and try again</p><p class="small"><button data-retry>Try again</button></p>'}}
 addEventListener('click',e=>{const tip=e.target.closest('[data-tip]');document.querySelector('.tip')?.remove();
  if(tip){const p=document.createElement('p');p.className='tip';p.setAttribute('role','status');p.textContent=tip.dataset.tip;document.body.append(p);return}
