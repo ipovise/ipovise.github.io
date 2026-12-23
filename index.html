@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>IPOwise</title>
+<style>
+:root{--bg:#fbfaf7;--paper:#fff;--ink:#1a1b1e;--mute:#5f6168;--line:#e2dfd7;--soft:#f2f0ea;--accent:#1d4e89;--good:#0f6b3c;--warn:#8a5300;--bad:#b3261e;--head:Charter,'Iowan Old Style',Georgia,serif;--body:'Avenir Next','Segoe UI',system-ui,sans-serif;--rad:4px}
+*{box-sizing:border-box;margin:0;padding:0}html,body{overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);font-variant-numeric:tabular-nums}
+main{max-width:1200px;margin:auto;padding:0 24px 32px}
+h1,h2{font-family:var(--head);font-weight:600;line-height:1.2;overflow-wrap:break-word;min-width:0}h1{font-size:32px}h2{font-size:20px;margin-bottom:12px}
+a{color:var(--accent);text-underline-offset:4px}
+button,select{font:inherit;color:inherit;min-height:40px;border:1px solid var(--line);border-radius:var(--rad);background:var(--paper);padding:0 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}button:active{background:var(--soft)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;border-bottom:3px double var(--ink);padding:24px 0 12px}
+.stamp{color:var(--mute);font-size:14px}
+.note{margin-top:12px;color:var(--bad);font-size:14px}
+.today{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.today button{display:flex;gap:8px;align-items:baseline;padding:8px 16px;text-align:left;border-top:4px solid var(--c)}
+.today b{font:600 24px/1.2 var(--head);color:var(--c)}
+.today p{color:var(--mute)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}[aria-pressed=true]:active{background:var(--ink)}.today [aria-pressed=true] b{color:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}
+thead th{font-weight:400;color:var(--mute);font-size:14px}thead button{border:0;background:none;padding:0;min-height:32px;white-space:nowrap}
+tbody tr:hover{background:var(--soft)}
+td a{font-weight:600}td:nth-child(n+3){white-space:nowrap}td:nth-child(2){max-width:240px}
+.sme{color:var(--mute);font-size:13px;margin-left:8px}
+.sub{display:block;color:var(--mute);font-size:13px}
+.vd{color:var(--c);font-weight:600}
+.due{display:inline-block;margin:4px 4px 0 0;padding:0 8px;border:1px solid var(--c);border-radius:var(--rad);color:var(--c);font-size:13px;font-weight:600;white-space:nowrap}
+.dash{border:0;background:none;border-bottom:1px dotted var(--mute);border-radius:0;min-height:0;padding:0 8px;cursor:help;color:var(--mute)}
+.tip{position:fixed;left:16px;right:16px;bottom:16px;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:var(--rad);z-index:9}
+#sorter{display:none}
+.big{padding:20px 0;border-bottom:1px solid var(--line)}.big .vd{display:block;font:600 28px/1.2 var(--head)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 48px;margin-top:24px}
+dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}dt,dd{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:break-word}dt{color:var(--mute)}dd{text-align:right}
+.line{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.line li{border-top:4px solid var(--line);padding-top:8px}.line li.done{border-color:var(--ink)}.line span{display:block;color:var(--mute);font-size:14px}
+.small{color:var(--mute);font-size:14px;margin-top:12px}
+@media(max-width:1100px) and (min-width:861px){.wide{display:none}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+main{padding:0 16px 24px}h1{font-size:28px}
+#sorter{display:flex;gap:8px;align-items:center;margin-bottom:8px;color:var(--mute);font-size:14px}
+table,tbody,tr,td{display:block}thead{display:none}
+tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;padding:16px 0;border-bottom:1px solid var(--ink)}
+tr:hover{background:none}
+td,td:first-child,td:nth-child(2),td:last-child{border:0;padding:0;text-align:left}
+td:nth-child(n){white-space:normal;max-width:none}
+td:first-child{grid-column:1/-1;font-size:18px;font-family:var(--head)}td:nth-child(2){grid-column:1/-1}
+td[data-l]::before{content:attr(data-l);display:block;color:var(--mute);font-size:13px}
+td[colspan]{grid-column:1/-1}
+}
+</style></head><body><main id="m"><p class="small">Loading the IPO list…</p></main><noscript>This page needs scripts turned on</noscript>
+<script>
+const SRC=['localhost','127.0.0.1'].includes(location.hostname)?'ipo.json':'https://raw.githubusercontent.com/ipowise/ipowise.github.io/ipo/ipo.json';
+const m=document.getElementById('m');
+let DATA,F='all',DUE='',K='now',D=1;
+const NOW=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+const TAGS=[['open','Opens today','var(--accent)'],['close','Closing today','var(--bad)'],['allot','Allotment today','var(--warn)'],['list','Listing today','var(--good)']];
+const STATE={soon:'Upcoming',open:'Open',closed:'Closed',listed:'Listed'};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const dash=w=>`<button class="dash" data-tip="${w}" title="${w}" aria-label="${w}">–</button>`;
+const day=(d,w)=>d?new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):dash(w||'Date not announced yet');
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const num=(n,w)=>n==null?dash(w):n;
+const money=(n,w)=>n==null?dash(w):'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
+const size=n=>n==null?dash('Issue size not published yet'):money(n)+' Cr';
+const price=o=>o.price==null?dash('Price not announced yet'):o.low&&o.low<o.price?`${inr(o.low)} to ${inr(o.price)}`:inr(o.price);
+const cost=o=>o.price&&o.lot?o.price*o.lot:null;
+const lotCost=o=>cost(o)==null?dash('Price or lot size not announced yet'):inr(cost(o));
+const demand=o=>o.sub!=null?o.sub.toFixed(2)+'x':dash(NOW<o.open?'Applications have not opened yet':'No demand figure published yet');
+const gain=o=>o.listed_pct==null?'':`<span class="sub" style="color:var(--${o.listed_pct<0?'bad':'good'})">${o.listed_pct>0?'+':''}${o.listed_pct}% at listing</span>`;
+const colour=t=>/^(strong )?avoid/i.test(t)?'var(--bad)':/risk/i.test(t)?'var(--warn)':'var(--good)';
+const verdict=o=>o.verdict?`<span class="vd" style="--c:${colour(o.verdict.text)}">${esc(o.verdict.text)}</span>`:dash('You have not posted a verdict for this IPO in your channel yet');
+const state=o=>NOW<o.open?'soon':NOW<=o.close?'open':o.list&&o.list<=NOW?'listed':'closed';
+const tags=o=>TAGS.filter(([k])=>o[k]===NOW).map(([,n,c])=>`<span class="due" style="--c:${c}">${n}</span>`).join('');
+const COLS=[['IPO','name'],['My verdict','v'],['Status','state'],['Opens','open',1],['Closes','close'],['Price','price'],['One lot','cost'],['Size','size',1],['Demand','sub'],['Listing','list']];
+const RANK=o=>{if(!o.verdict)return null;const t=o.verdict.text.toLowerCase();return t.startsWith('strong apply')?5:t.startsWith('apply')?(t.includes('risk')?3:4):t.startsWith('strong avoid')?1:2};
+const NOWRANK=o=>{const s=state(o),g=tags(o)?0:{open:1,soon:2,closed:3,listed:4}[s];return g*1e9+(g===4?-1:1)*(Date.parse(s==='soon'?o.open:s==='listed'?o.list:o.close)/864e5)};
+const val=o=>K==='now'?NOWRANK(o):K==='v'?RANK(o):K==='cost'?cost(o):K==='state'?Object.keys(STATE).indexOf(state(o)):K==='name'?o.name.toLowerCase():o[K];
+function sorted(list){return list.sort((a,b)=>{const x=val(a),y=val(b);if(x==null||y==null)return (x==null)-(y==null);return (x>y?1:x<y?-1:0)*D})}
+const fmtStamp=s=>new Date(s).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'});
+function warnings(){const a=[];if(Date.now()-new Date(DATA.updated)>26*36e5)a.push('These figures are more than a day old, so the daily update may have stopped');if(DATA.verdicts_stale)a.push('Your channel could not be read at the last update, so verdicts are from the run before');return a.map(t=>`<p class="note" role="alert">${t}</p>`).join('')}
+const head=(title,right)=>`<header><h1>${title}</h1>${right}</header>`;
+function list(){
+ const all=DATA.ipos,counts=TAGS.map(t=>[...t,all.filter(o=>o[t[0]]===NOW).length]).filter(t=>t[3]);
+ const rows=sorted(all.filter(o=>DUE?o[DUE]===NOW:F==='all'||state(o)===F));
+ const labels={open:'Opens',close:'Closes'};
+ return head('IPOwise',`<p class="stamp">Updated ${fmtStamp(DATA.updated)}</p>`)+warnings()+
+ `<div class="today">${counts.map(([k,n,c,v])=>`<button data-due="${k}" aria-pressed="${DUE===k}" style="--c:${c}"><b>${v}</b> ${n.toLowerCase()}</button>`).join('')||'<p>Nothing opens, closes, allots or lists today</p>'}</div>
+ <div class="tabs" role="group" aria-label="Show">${[['all','All'],['open','Open'],['soon','Upcoming'],['closed','Closed'],['listed','Listed']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${!DUE&&F===k}">${n} (${all.filter(o=>k==='all'||state(o)===k).length})</button>`).join('')}</div>
+ <label id="sorter">Sort by <select id="sort"><option value="now">What matters today</option>${COLS.map(([n,k])=>`<option value="${k}" ${K===k?'selected':''}>${n}</option>`).join('')}</select><button data-flip aria-label="Reverse the order">${D>0?'▲':'▼'}</button></label>
+ <table><thead><tr>${COLS.map(([n,k,w])=>`<th class="${w?'wide':''}" aria-sort="${K===k?(D>0?'ascending':'descending'):'none'}"><button data-k="${k}">${n}${K===k?(D>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(o=>`<tr><td><a href="#${slug(o)}">${esc(o.name)}</a>${o.sme?'<span class="sme">SME</span>':''}<div>${tags(o)}</div></td><td data-l="My verdict">${verdict(o)}</td><td data-l="Status">${STATE[state(o)]}</td><td class="wide" data-l="Opens">${day(o.open)}</td><td data-l="Closes">${day(o.close)}</td><td data-l="Price">${price(o)}</td><td data-l="One lot">${lotCost(o)}</td><td class="wide" data-l="Size">${size(o.size)}</td><td data-l="Demand">${demand(o)}</td><td data-l="Listing">${day(o.list)}${gain(o)}</td></tr>`).join('')||'<tr><td colspan="10">No IPOs in this list today</td></tr>'}</tbody></table>
+ <p class="small">Tap a name for full details</p>`}
+const slug=o=>(o.name+'-'+o.open).toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const dl=rows=>`<dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+const sec=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;
+function lots(o){const c=cost(o);if(!c)return '<p>Price or lot size not announced yet</p>';
+ let rows;if(o.sme){const min=Math.floor(2e5/c)+1;rows=[['Individual',min],['HNI, minimum',min+1]]}
+ else{const a=Math.floor(2e5/c),b=Math.floor(1e6/c);rows=[['Small investor, minimum',1],['Small investor, maximum',a],['Small HNI, minimum',a+1],['Small HNI, maximum',b],['Big HNI, minimum',b+1]]}
+ return dl(rows.map(([n,l])=>[`${n}<span class="sub">${l} ${l===1?'lot':'lots'}, ${(l*o.lot).toLocaleString('en-IN')} shares</span>`,inr(l*c)]))}
+function detail(o){
+ const late='Not available from the exchange for this IPO';
+ const c=o.cats||{},x=v=>v==null?dash(late):v.toFixed(2)+'x';
+ return head(esc(o.name),'<a href="#">All IPOs</a>')+`<div>${tags(o)}</div>${warnings()}<div class="big"><p class="stamp">My verdict</p>${verdict(o)}${o.verdict?`<p class="stamp">Posted ${day(o.verdict.on)}</p>`:''}</div><div class="grid">`+
+ sec('Overview',dl([['Board',o.sme?'SME':'Mainboard'],['Status',STATE[state(o)]],['Price',price(o)],['One lot',o.lot?`${o.lot.toLocaleString('en-IN')} shares, ${lotCost(o)}`:dash('Lot size not announced yet')],['Issue size',size(o.size)],['Face value',money(o.face,late)]]))+
+ sec('Dates',`<ol class="line">${[['Opens',o.open],['Closes',o.close],['Allotment',o.allot],['Listing',o.list]].map(([n,d])=>`<li class="${d&&d<=NOW?'done':''}"><span>${n}</span><b>${day(d)}</b></li>`).join('')}</ol>${o.listed_pct==null?'':`<p class="small">Listed ${o.listed_pct>=0?'above':'below'} the issue price by ${Math.abs(o.listed_pct)}%</p>`}`)+
+ sec('Demand (times asked for)',NOW<o.open?'<p>Applications have not opened yet</p>':dl([['Big institutions (QIB)',x(c.qib)],['Wealthy investors (NII)',x(c.nii)],['Small investors (Retail)',x(c.retail)],['Total',demand(o)]]))+
+ sec('Lot sizes',lots(o))+
+ sec('Company',dl([['Industry',o.sector?esc(o.sector):dash(late)],['Registrar (allotment)',o.registrar?esc(o.registrar):dash(late)],['Lead manager',o.lead?esc(o.lead.join(', ')):dash(late)],['Prospectus',o.rhp&&/^https:/.test(o.rhp)?`<a href="${esc(o.rhp)}" target="_blank" rel="noopener">Open the file</a>`:dash(late)]]))+
+ '</div><p class="small">To change the verdict, edit or delete the post in your IPO channel. It changes here at the next update</p>'}
+let back=0;
+function draw(){if(!DATA)return;const id=location.hash.slice(1),o=DATA.ipos.find(i=>slug(i)===id);m.innerHTML=o?detail(o):list();document.title=o?o.name+' IPO':'IPOwise'}
+async function load(){try{const r=await fetch(SRC+'?t='+Math.floor(Date.now()/3e5));if(!r.ok)throw 0;DATA=await r.json();draw()}
+ catch(e){if(!DATA)m.innerHTML='<p class="note" role="alert">The IPO list could not be loaded. Check your internet and try again</p><p class="small"><button data-retry>Try again</button></p>'}}
+addEventListener('click',e=>{const tip=e.target.closest('[data-tip]');document.querySelector('.tip')?.remove();
+ if(tip){const p=document.createElement('p');p.className='tip';p.setAttribute('role','status');p.textContent=tip.dataset.tip;document.body.append(p);return}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('retry'in d)return load();
+ if(d.due){DUE=DUE===d.due?'':d.due;F='all'}else if(d.f){F=d.f;DUE=''}else if(d.k){D=K===d.k?-D:1;K=d.k}else if('flip'in d)D=-D;else return;
+ draw()});
+m.addEventListener('change',e=>{if(e.target.id==='sort'){K=e.target.value;draw()}});
+addEventListener('hashchange',()=>{draw();scrollTo(0,location.hash.length>1?0:back)});
+addEventListener('click',e=>{if(e.target.closest('td a'))back=scrollY},true);
+setInterval(load,9e5);load();
+</script></body></html>
