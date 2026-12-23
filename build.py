@@ -118,6 +118,31 @@ def short(name):
     return re.sub(r"\s+(Private\s+)?(Limited|Ltd\.?)$", "", name.strip(), flags=re.I)
 
 
+def home_list(kept):
+    """A plain list of every IPO inside the home page, for search engines and for before the script runs. No verdicts."""
+    rows = sorted(kept.values(), key=lambda r: (r["open"], r["close"]), reverse=True)
+    items = "".join(f'<li><a href="/ipo/{r["slug"]}/">{esc(r["name"])} IPO</a><small>{"SME" if r.get("sme") else "Mainboard"}, '
+                    f'opens {day(r["open"], "%-d %b %Y")}, closes {day(r["close"], "%-d %b %Y")}</small></li>' for r in rows)
+    return ('<h1 class="sr">IPO list India: mainboard and SME IPO dates, price and lot size</h1>'
+            f'<p class="small" id="load">Loading the latest figures…</p><ul class="plain">{items}</ul>')
+
+
+def page_title(name):
+    """The longest wording that stays within about 60 characters"""
+    n = short(name)
+    for end in (" IPO: dates, price, lot size | ipovise", " IPO: price, dates | ipovise", " IPO | ipovise"):
+        if len(n + end) <= 60:
+            break
+    return n + end
+
+
+def crumbs(name, here):
+    data = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
+        {"@type": "ListItem", "position": 2, "name": f"{short(name)} IPO", "item": here}]}
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
+
+
 def lot_plan(r):
     """(cost of one lot, smallest lots, most retail lots, first big-HNI lots) or None"""
     if not (r.get("price") and r.get("lot")):
@@ -324,7 +349,7 @@ def page(r, co, chrome):
     faq.append(("When do the shares start trading?", f"{'Shares started trading' if listed else 'Listing is expected'} on {day(l, '%-d %B %Y')}." if l else "The listing date is not announced yet."))
     section("f", "Questions", "Common questions", "".join(f"<details><summary>{q_}</summary><p>{a_}</p></details>" for q_, a_ in faq))
 
-    title = f"{name} IPO: dates, price, lot size, subscription | ipovise"
+    title = page_title(name)
     desc = f"{name} IPO {'(SME) ' if sme else ''}opens {day(o, '%-d %b %Y')}, closes {day(c, '%-d %b %Y')}. " + (f"Price {band}. " if band else "") + "Quota, subscription, allotment and listing dates."
     here = f"{SITE}/ipo/{r['slug']}/"
     data = {"open": o, "close": c, "allot": a or "", "list": l or "", "gain": "" if r.get("listed_pct") is None else r["listed_pct"], "sme": 1 if sme else 0,
@@ -341,6 +366,7 @@ def page(r, co, chrome):
 <meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{here}"><meta property="og:image" content="{SITE}/apple-touch-icon.png">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+{crumbs(name, here)}
 {THEME}<link rel="stylesheet" href="/ipo/page.css?v={chrome['v']}"></head>
 <body {" ".join(f'data-{k}="{v}"' for k, v in data.items())}><main>
 <header><a class="brand" href="/">{chrome['logo']}</a><div class="right"><a href="/">All IPOs</a><div class="mode" role="group" aria-label="Page colours"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div></div></header>
@@ -394,6 +420,7 @@ def main():
     urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                       + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>\n")
+    (ROOT / "index.html").write_text(re.sub(r"<!--list-->.*?<!--/list-->", lambda _: f"<!--list-->{home_list(kept)}<!--/list-->", HOME, flags=re.S))
     print("pages", len(kept))
 
 

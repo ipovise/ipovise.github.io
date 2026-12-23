@@ -88,6 +88,7 @@ td[colspan]{grid-column:1/-1}
 }
 .site{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;background:#141517;padding:16px max(16px,calc(50vw - 596px));font-size:13px}.site b{color:#fff;margin-right:8px}.site a{color:#a0a2a8;text-decoration:none;padding:8px 0}.site a:hover{color:#fff;text-decoration:underline}
 #bg{position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:-1;pointer-events:none;opacity:.3}@media print{#bg{display:none}}
+.plain{list-style:none;padding:0}.plain li{padding:9px 0;border-top:1px solid var(--line)}.plain a{color:inherit;font-weight:600}.plain small{display:block;color:var(--mute)}
 
 h1{margin-top:20px}.tags{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.tags b{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid #444;color:#fff}.tags b.live{color:#3ddc84;border-color:#3ddc84}
 html{scroll-behavior:smooth}.c{scroll-margin-top:12px;padding:18px}.c h2{color:var(--ink)}
