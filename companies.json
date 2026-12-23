@@ -4,5 +4,191 @@
   "logo": "https://www.supreetchemicals.com/uploads/images/1/logo-dark1.png",
   "value_cr": 1401,
   "about": "Supreet Chemicals makes specialty chemicals that other industries use as ingredients, including textiles, medicines, farm chemicals and paints. It has three factories in Vapi, Gujarat, and as of June 2026 it had 168 products and 276 customers, some of them in 14 other countries."
+ },
+ "krishna-buildspace": {
+  "web": "https://www.krishna.build/",
+  "logo": "https://krishna.build/assets/images/logo.png",
+  "about": "Krishna BuildSpace is a construction company. It plans, designs and manages building projects, and its website says it was founded in 1995."
+ },
+ "sagar-defence-engineering": {
+  "web": "https://www.sagardefence.com/",
+  "logo": "https://www.sagardefence.com/images/logo.png",
+  "about": "Sagar Defence Engineering builds autonomous (self-driving) systems for use at sea, in the air and on land."
+ },
+ "oswal-cables": {
+  "web": "https://oswalcables.com/",
+  "logo": "https://oswalcables.com/wp-content/uploads/2026/02/WhatsApp_Image_2026-02-10_at_4.38.43_PM-removebg-preview.png",
+  "about": "Oswal Cables, based in Jaipur and set up in 1971, makes conductors and cables that carry electricity, and works on power transmission projects.",
+  "dark": true
+ },
+ "shriram-food-industry": {
+  "web": "https://www.shriramfood.com/",
+  "logo": "https://www.shriramfood.com/wp-content/uploads/2026/12/shriram-food-170x98.jpg",
+  "about": "Shriram Food Industry mainly exports rice, selling to other businesses in overseas markets. It is part of the Greta Group of Companies."
+ },
+ "transline-technologies": {
+  "web": "https://translineindia.com/",
+  "logo": "https://translineindia.com/images/default/transline-white-logo.png",
+  "about": "Transline Technologies makes video surveillance and security systems that use AI, for shops, government, banks and other customers in India.",
+  "dark": true
+ },
+ "maharaja-polyfab": {
+  "web": "https://maharajapolyfab.in/",
+  "logo": "https://maharajapolyfab.in/static/media/Trademark.1c2cb42fc979b02ff1fa8510840cb75e.svg",
+  "about": "Maharaja Polyfab makes woven plastic (PP and BOPP) bags used to pack goods in bulk.",
+  "dark": true,
+  "registrar": "Purva Sharegistry (India) Private Limited",
+  "lead": [
+   "Smart Horizon Capital Advisors Private Limited"
+  ],
+  "rhp": "https://shcapl.com/wp-content/uploads/2026/12/Prospectus-_Maharaja-Polyfab-Limited.pdf",
+  "quota": [
+   [
+    "Wealthy investors (NII / HNI)",
+    "More than the smallest individual application",
+    2547200
+   ],
+   [
+    "Individual investors",
+    "Smallest application",
+    2560000
+   ],
+   [
+    "Market maker",
+    "Reserved, not open to the public",
+    544000
+   ]
+  ],
+  "quota_src": "chittorgarh.com"
+ },
+ "conceptia-technologies": {
+  "web": "https://www.conceptia.in/",
+  "logo": "https://www.conceptia.in/wp-content/themes/conceptia/logo.png",
+  "about": "Conceptia provides engineering services, including marine and design work, along with software, solar, consulting and staffing services.",
+  "registrar": "Integrated Registry Management Services Private Limited",
+  "lead": [
+   "GYR Capital Advisors Private Limited"
+  ],
+  "rhp": "https://www.conceptia.in/wp-content/uploads/2026/12/Conceptia_RHP-19122026.pdf",
+  "quota": [
+   [
+    "Anchor investors",
+    "Big funds, filled before opening",
+    736000
+   ],
+   [
+    "Big institutions (QIB)",
+    "Without anchor",
+    492800
+   ],
+   [
+    "Wealthy investors (NII / HNI)",
+    "More than the smallest individual application",
+    374400
+   ],
+   [
+    "Individual investors",
+    "Smallest application",
+    867200
+   ],
+   [
+    "Market maker",
+    "Reserved, not open to the public",
+    131200
+   ]
+  ],
+  "quota_src": "chittorgarh.com"
+ },
+ "neptune-holidays": {
+  "web": "https://www.neptuneholidays.com/",
+  "logo": "https://www.neptuneholidays.com/img/logo.png",
+  "about": "Neptune Holidays is a travel company, started in Kolkata in 2009, that arranges holidays and related services in India and abroad.",
+  "registrar": "Bigshare Services Private Limited",
+  "lead": [
+   "Smart Horizon Capital Advisors Private Limited"
+  ],
+  "quota": [
+   [
+    "Big institutions (QIB)",
+    "",
+    44800
+   ],
+   [
+    "Wealthy investors (NII / HNI)",
+    "More than the smallest individual application",
+    1059200
+   ],
+   [
+    "Individual investors",
+    "Smallest application",
+    3136000
+   ],
+   [
+    "Market maker",
+    "Reserved, not open to the public",
+    368000
+   ]
+  ],
+  "quota_src": "chittorgarh.com"
+ },
+ "utazzo-services": {
+  "web": "https://utazzoholidays.com/",
+  "logo": "https://ik.imagekit.io/utazzo/config/2026/07/48b2cb1b-4c66-4d5d-87f2-50d31b38c708-logo-5-.svg",
+  "about": "Utazzo Holidays sells Indian and international holiday packages, cruises, pilgrimage tours and business group trips.",
+  "dark": true,
+  "registrar": "MAS Services Limited",
+  "lead": [
+   "Horizon Management Private Limited"
+  ],
+  "quota": [
+   [
+    "Wealthy investors (NII / HNI)",
+    "More than the smallest individual application",
+    1318000
+   ],
+   [
+    "Individual investors",
+    "Smallest application",
+    1318000
+   ],
+   [
+    "Market maker",
+    "Reserved, not open to the public",
+    140000
+   ]
+  ],
+  "quota_src": "chittorgarh.com"
+ },
+ "ecofuel-systems-india": {
+  "web": "https://ecofuel.in/",
+  "logo": "https://ecofuel.in/wp-content/uploads/2026/07/Frame-3-1.png",
+  "about": "Ecofuel Systems supplies and fits kits that let vehicles run on CNG or LPG, as an authorised partner of the Italian maker Lovato.",
+  "registrar": "Skyline Financial Services Private Limited",
+  "lead": [
+   "Arihant Capital Markets Limited"
+  ],
+  "quota": [
+   [
+    "Big institutions (QIB)",
+    "",
+    58800
+   ],
+   [
+    "Wealthy investors (NII / HNI)",
+    "More than the smallest individual application",
+    1994400
+   ],
+   [
+    "Individual investors",
+    "Smallest application",
+    3648000
+   ],
+   [
+    "Market maker",
+    "Reserved, not open to the public",
+    301200
+   ]
+  ],
+  "quota_src": "ipowatch.in"
  }
 }
