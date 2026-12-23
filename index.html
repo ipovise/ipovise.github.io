@@ -12,7 +12,7 @@ document.documentElement.dataset.theme=theme();
 :root[data-theme=dark]{color-scheme:dark;--bg:#101113;--paper:#17181b;--ink:#ecebe6;--mute:#a0a2a8;--line:#2a2c30;--off:#2a2c30;--soft:#222429;--on:#101113;--count:#ffc857;--accent:#7db4ff;--strong:#3ddc84;--good:#9be08a;--warn:#ffb454;--bad:#ff6b5e}
 *{box-sizing:border-box;margin:0;padding:0}html,body{overflow-x:clip}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-main{max-width:1240px;margin:auto;padding:0 24px 32px}
+main{max-width:900px;margin:auto;padding:0 24px 32px}
 h1,h2{font-weight:600;line-height:1.2;overflow-wrap:break-word;min-width:0}h1{font-size:28px}h2{font-size:18px;margin-bottom:12px;color:var(--count)}
 a{color:var(--ink);text-underline-offset:4px}
 button,select{font:inherit;color:inherit;min-height:40px;border:1px solid var(--line);border-radius:var(--rad);background:var(--paper);padding:0 12px;cursor:pointer}
@@ -28,25 +28,21 @@ header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-conte
 .today button:focus-visible{outline-offset:-4px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 [aria-pressed=true],[aria-pressed=true]:active{background:var(--ink);color:var(--bg);border-color:var(--ink)}.today [aria-pressed=true] b{color:var(--bg)}
-table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14px}
-th,td{padding:14px 8px;text-align:right;vertical-align:middle}
-th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th:first-child,td:first-child{padding-left:16px}th:last-child,td:last-child{padding-right:16px}
-td{background:var(--paper)}td:first-child{border-radius:12px 0 0 12px}td:last-child{border-radius:0 12px 12px 0}
-thead th{font-weight:400;color:var(--mute);font-size:13px;padding-top:0;padding-bottom:0}thead button{border:0;background:none;padding:0;min-height:32px;white-space:nowrap}
-tbody tr:hover td{background:var(--soft)}
-td a{font-weight:600;font-size:16px;text-decoration:none}td a:hover{text-decoration:underline}td:nth-child(n+3){white-space:nowrap}td:nth-child(n+4){font-family:var(--mono);font-size:13px}
-td:nth-child(2){width:150px}
+.list{list-style:none;background:var(--paper);border-radius:12px;overflow:hidden;margin-top:8px}.list li+li{border-top:1px solid var(--soft)}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px 10px 8px;text-decoration:none}
+.row:hover{background:var(--soft)}.row:focus-visible{outline-offset:-3px}
+.date{display:block;text-align:center;line-height:1.2}.date b{display:block;font:600 20px/1.2 var(--mono)}.date span{display:block;font-size:12px;color:var(--mute)}
+.name{display:block;font-weight:600;font-size:16px;overflow-wrap:anywhere}.facts{display:block;color:var(--mute);font-size:13px}.row .due{margin:0 6px 0 0}.row .why{max-width:none}
+.empty{padding:16px}
 .sme{color:var(--mute);font-size:13px;margin-left:8px}
 .sub{display:block;color:var(--mute);font-size:13px}
-.vd{display:inline-block;min-width:132px;text-align:center;padding:8px 10px;border-radius:6px;background:var(--c);color:var(--on);font:600 14px/1.3 var(--mono)}
+.vd{display:inline-block;min-width:124px;text-align:center;padding:8px 10px;border-radius:6px;background:var(--c);color:var(--on);font:600 14px/1.3 var(--mono)}
 .due{display:inline-block;margin:4px 4px 0 0;padding:0 8px;border:1px solid var(--c);border-radius:6px;color:var(--c);font-size:12px;font-weight:600;white-space:nowrap}
-.led{display:flex;gap:2px;justify-content:flex-end;margin-top:4px}.led i{width:4px;height:12px;border-radius:1px;background:var(--off)}.led i.on{background:var(--c)}
 .dash{border:0;background:none;border-bottom:1px dotted var(--mute);border-radius:0;min-height:0;padding:0 8px;cursor:help;color:var(--mute)}
 .tip{position:fixed;left:16px;right:16px;bottom:16px;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:var(--rad);z-index:9}
-#sorter{display:none}
+#sorter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mute);font-size:14px}
 input[type=search]{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:var(--rad);min-height:40px;padding:0 12px;width:100%;max-width:360px}
 .find{margin-top:16px}.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.filters>span{color:var(--mute);font-size:14px}
-tr.grp th{text-align:left;font-weight:600;font-size:17px;color:var(--count);padding:24px 0 4px}
 .mine{display:block;margin-top:8px;min-height:32px;font-size:13px;padding:0 4px;color:var(--mute)}.mine.set{color:var(--ink);border-color:var(--ink);font-weight:600}
 .why{display:block;color:var(--mute);font-size:13px;font-weight:400;white-space:normal;max-width:220px;margin-top:4px;font-family:var(--body)}.big .why{font-size:16px;max-width:60ch}
 .big{padding:20px;margin-top:16px;background:var(--paper);border-radius:14px}.big .vd{display:table;font-size:24px;padding:12px 20px;margin-top:8px}
@@ -55,23 +51,14 @@ tr.grp th{text-align:left;font-weight:600;font-size:17px;color:var(--count);padd
 dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}dt,dd{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:break-word}dt{color:var(--mute)}dd{text-align:right}
 .line{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.line li{border-top:4px solid var(--off);padding-top:8px}.line li.done{border-color:var(--count)}.line span{display:block;color:var(--mute);font-size:14px}
 .small{color:var(--mute);font-size:14px;margin-top:12px}
-@media(max-width:1200px) and (min-width:961px){.wide{display:none}}
 @media(max-width:960px){
 .grid{grid-template-columns:minmax(0,1fr)}
 main{padding:0 16px 24px}h1{font-size:26px}
 .today{grid-template-columns:repeat(2,minmax(0,1fr))}.today button:last-child:nth-child(odd){grid-column:1/-1}.today b{font-size:36px}
-#sorter{display:flex;gap:8px;align-items:center;margin-bottom:8px;color:var(--mute);font-size:14px}
-table,tbody,tr,td{display:block}thead{display:none}
-tr.grp,tr.grp th{display:block;padding-left:0}
-tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:16px;margin-top:8px;background:var(--paper);border-radius:12px}
-tr.grp{background:none;padding:0}tbody tr:hover td{background:none}
-td,td:first-child,td:nth-child(2),td:last-child{padding:0;border-radius:0;background:none;text-align:left;width:auto}
-td:nth-child(n){white-space:normal}
-td:first-child{grid-column:1/-1}td:nth-child(2){grid-column:1/-1}.why{max-width:none}
-td[data-l]::before{content:attr(data-l);display:block;color:var(--mute);font:13px var(--body)}
-td:nth-child(2)::before{display:none!important}
-.led{justify-content:flex-start}
-td[colspan]{grid-column:1/-1}
+}
+@media(max-width:560px){
+.row{grid-template-columns:44px minmax(0,1fr) auto;gap:8px;padding:10px 10px 10px 4px}
+.name{font-size:15px}.row .vd{min-width:0;width:88px;font-size:12px;padding:6px 4px}
 }
 </style></head><body><main id="m"><p class="small">Loading the IPO list…</p></main><noscript>This page needs scripts turned on</noscript>
 <script>
@@ -92,7 +79,6 @@ const price=o=>o.price==null?dash('Price not announced yet'):o.low&&o.low<o.pric
 const cost=o=>o.price&&o.lot?o.price*o.lot:null;
 const lotCost=o=>cost(o)==null?dash('Price or lot size not announced yet'):inr(cost(o));
 const demand=o=>o.sub!=null?o.sub.toFixed(2)+'x':dash(NOW<o.open?'Applications have not opened yet':'No demand figure published yet');
-const led=o=>{if(o.sub==null)return '';const n=Math.max(1,Math.round(Math.min(1,Math.log10(1+o.sub)/Math.log10(151))*14)),c=o.verdict?colour(o.verdict.text):'var(--mute)';return `<span class="led" style="--c:${c}" aria-hidden="true">${Array.from({length:14},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join('')}</span>`};
 const modes=()=>`<div class="mode" role="group" aria-label="Page colours">${[['light','Light'],['dark','Dark']].map(([k,n])=>`<button data-mode="${k}" aria-pressed="${theme()===k}">${n}</button>`).join('')}</div>`;
 const gain=o=>o.listed_pct==null?'':`<span class="sub" style="color:var(--${o.listed_pct<0?'bad':'good'})">${o.listed_pct>0?'+':''}${o.listed_pct}% at listing</span>`;
 const colour=t=>/^(strong )?avoid/i.test(t)?'var(--bad)':/risk/i.test(t)?'var(--warn)':/^strong/i.test(t)?'var(--strong)':'var(--good)';
@@ -101,9 +87,8 @@ const verdict=o=>{if(!o.verdict)return dash('You have not posted a verdict for t
  return `<span class="vd" style="--c:${colour(o.verdict.text)}">${esc(a)}</span>`+[b,o.verdict.why].filter(Boolean).map(t=>`<span class="why">${esc(t[0].toUpperCase()+t.slice(1))}</span>`).join('')};
 const state=o=>NOW<o.open?'soon':NOW<=o.close?'open':o.list&&o.list<=NOW?'listed':'closed';
 const tags=o=>TAGS.filter(([k])=>o[k]===NOW).map(([,n,c])=>`<span class="due" style="--c:${c}">${n}</span>`).join('');
-const COLS=[['IPO','name'],['My verdict','v'],['Status','state'],['Opens','open',1],['Closes','close'],['Price','price'],['One lot','cost'],['Size','size',1],['Demand','sub'],['Listing','list']];
+const SORTS=[['now','Closing date'],['name','Name'],['v','My verdict'],['open','Opens'],['cost','One lot'],['sub','Demand'],['list','Listing']];
 const RANK=o=>{if(!o.verdict)return null;const t=o.verdict.text.toLowerCase();return t.startsWith('strong apply')?5:t.startsWith('apply')?(t.includes('risk')?3:4):t.startsWith('strong avoid')?1:2};
-const GROUPS=['Closing today','Open','Upcoming','Allotment and listing today','Waiting for listing','Listed'];
 const group=o=>{const s=state(o);return o.close===NOW?0:s==='open'?1:s==='soon'?2:o.allot===NOW||o.list===NOW?3:s==='closed'?4:5};
 const NOWRANK=o=>{const g=group(o),d=Date.parse(g===2?o.open:g===5?o.list:o.close)/864e5;return g*1e6+(g>3?-d:d)};
 const VF=[['strong','Strong Apply'],['apply','Apply'],['risk','Apply with risk'],['avoid','Avoid']];
@@ -115,7 +100,7 @@ function setApp(id,v){if(v)APP[id]=v;else delete APP[id];try{localStorage.setIte
 function mine(o){const id=slug(o),v=APP[id]||'';if(state(o)==='soon')return '';
  const opts=[['','Not applied'],['applied','I applied']];if((o.allot&&o.allot<=NOW)||v==='got'||v==='missed')opts.push(['got','Got shares'],['missed','No shares']);
  return `<select class="mine${v?' set':''}" data-app="${id}" aria-label="My application for ${esc(o.name)}">${opts.map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${n}</option>`).join('')}</select>`}
-const val=o=>K==='now'?NOWRANK(o):K==='v'?RANK(o):K==='cost'?cost(o):K==='state'?Object.keys(STATE).indexOf(state(o)):K==='name'?o.name.toLowerCase():o[K];
+const val=o=>K==='now'?NOWRANK(o):K==='v'?RANK(o):K==='cost'?cost(o):K==='name'?o.name.toLowerCase():o[K];
 function sorted(list){return list.sort((a,b)=>{const x=val(a),y=val(b);if(x==null||y==null)return (x==null)-(y==null);return (x>y?1:x<y?-1:0)*D})}
 const fmtStamp=s=>new Date(s).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'});
 function warnings(){const a=[];if(Date.now()-new Date(DATA.updated)>26*36e5)a.push('These figures are more than a day old, so the daily update may have stopped');if(DATA.verdicts_stale)a.push('Your channel could not be read at the last update, so verdicts are from the run before');return a.map(t=>`<p class="note" role="alert">${t}</p>`).join('')}
@@ -124,10 +109,19 @@ function scope(){const all=DATA.ipos;return all.filter(o=>DUE?o[DUE]===NOW:F==='
 function results(){
  const q=Q.trim().toLowerCase();
  const rows=sorted(q?DATA.ipos.filter(o=>o.name.toLowerCase().includes(q)):scope().filter(o=>(!V.size||V.has(vkind(o)))&&(!MINE||APP[slug(o)])));
- const row=o=>`<tr><td><a href="#${slug(o)}">${esc(o.name)}</a>${o.sme?'<span class="sme">SME</span>':''}<div>${tags(o)}</div>${mine(o)}</td><td data-l="My verdict">${verdict(o)}</td><td data-l="Status">${STATE[state(o)]}</td><td class="wide" data-l="Opens">${day(o.open)}</td><td data-l="Closes">${day(o.close)}</td><td data-l="Price">${price(o)}</td><td data-l="One lot">${lotCost(o)}</td><td class="wide" data-l="Size">${size(o.size)}</td><td data-l="Demand">${demand(o)}${led(o)}</td><td data-l="Listing">${day(o.list)}${gain(o)}</td></tr>`;
- let last=-1;const body=rows.map(o=>{let h='';if(K==='now'&&group(o)!==last){last=group(o);h=`<tr class="grp"><th colspan="10" scope="colgroup">${GROUPS[last]}</th></tr>`}return h+row(o)}).join('');
  const none=q?'No IPO name matches your search':MINE?'You have not ticked any IPO in this list':V.size?'No IPO here has that verdict':'No IPOs in this list today';
- return `${q?`<p class="small">Searching all IPOs, ${rows.length} found</p>`:''}<table><thead><tr>${COLS.map(([n,k,w])=>`<th class="${w?'wide':''}" aria-sort="${K===k?(D>0?'ascending':'descending'):'none'}"><button data-k="${k}">${n}${K===k?(D>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="10">${none}</td></tr>`}</tbody></table>`}
+ return `${q?`<p class="small">Searching all IPOs, ${rows.length} found</p>`:''}<ul class="list">${rows.map(row).join('')||`<li class="empty">${none}</li>`}</ul>`}
+const MINEWORD={applied:'I applied',got:'Got shares',missed:'No shares'};
+function statusTag(o){const s=state(o),[n,c]=s==='open'?(o.close===NOW?['Closes today','bad']:o.open===NOW?['Opens today','accent']:['Open','good']):s==='soon'?['Upcoming','accent']:s==='closed'?(o.allot===NOW?['Allotment today','warn']:['Waiting to list','warn']):o.list===NOW?['Listed today','good']:['Listed','mute'];
+ return `<span class="due" style="--c:var(--${c})">${n}</span>`}
+function when(o){const s=state(o),[d,l]=s==='soon'?[o.open,'opens']:s==='open'?[o.close,'closes']:[o.list,s==='listed'?'listed':'lists'];
+ if(!d)return `<span class="date"><b>TBA</b><span>${l}</span></span>`;const x=new Date(d+'T12:00:00');
+ return `<span class="date"><b>${x.getDate()}</b><span>${x.toLocaleDateString('en-IN',{month:'short'})}</span><span>${l}</span></span>`}
+function row(o){const a=APP[slug(o)],[w,extra]=o.verdict?split(o.verdict.text):['',''];
+ const why=o.verdict?[extra,o.verdict.why].filter(Boolean).map(t=>`<span class="why">${esc(t[0].toUpperCase()+t.slice(1))}</span>`).join(''):'';
+ const facts=[cost(o)==null?'Lot cost not announced':inr(cost(o))+' a lot',o.sub==null?'':o.sub.toFixed(2)+'x demand'].filter(Boolean).join(' · ');
+ const gain=state(o)==='listed'&&o.listed_pct!=null?` <b style="color:var(--${o.listed_pct<0?'bad':'good'})">${o.listed_pct>0?'+':''}${o.listed_pct}%</b>`:'';
+ return `<li><a class="row" href="#${slug(o)}">${when(o)}<span><span class="name">${esc(o.name)}${o.sme?'<span class="sme">SME</span>':''}</span><span class="facts">${facts}${gain}</span>${statusTag(o)}${a?`<span class="due" style="--c:var(--ink)">${MINEWORD[a]||'I applied'}</span>`:''}${why}</span><span class="verdict">${o.verdict?`<span class="vd" style="--c:${colour(o.verdict.text)}">${esc(w)}</span>`:`<span class="vd" style="--c:var(--mute)">No verdict yet</span>`}</span></a></li>`}
 function list(){
  const all=DATA.ipos,due=k=>all.filter(o=>o[k]===NOW).length;
  const tile=(a,on,n,t)=>`<button ${a} aria-pressed="${on}"><b>${n}</b>${t}</button>`;
@@ -140,10 +134,10 @@ function list(){
  <div class="find"><input type="search" id="q" placeholder="Search by company name" aria-label="Search by company name" value="${esc(Q)}" autocomplete="off"></div>
  <div class="tabs" role="group" aria-label="Show">${[['all','All'],['open','Open'],['soon','Upcoming'],['closed','Closed'],['listed','Listed']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${!DUE&&F===k}">${n} (${all.filter(o=>k==='all'||state(o)===k).length})</button>`).join('')}</div>
  ${chips?`<div class="filters" role="group" aria-label="Verdict"><span>Verdict</span>${chips}</div>`:''}
- <label id="sorter">Sort by <select id="sort"><option value="now">Closing date</option>${COLS.map(([n,k])=>`<option value="${k}" ${K===k?'selected':''}>${n}</option>`).join('')}</select><button data-flip aria-label="Reverse the order">${D>0?'▲':'▼'}</button></label>
+ <label id="sorter">Sort by <select id="sort">${SORTS.map(([k,n])=>`<option value="${k}" ${K===k?'selected':''}>${n}</option>`).join('')}</select><button data-flip aria-label="Reverse the order">${D>0?'▲':'▼'}</button></label>
  ${K==='now'&&D>0?'':'<p class="filters"><button data-reset>Back to closing date order</button></p>'}
  <div id="rows">${results()}</div>
- <p class="small">Tap a name for full details. Your applied ticks are saved on this device only</p>`}
+ <p class="small">Tap an IPO for full details and to mark that you applied. Your applied ticks are saved on this device only</p>`}
 const slug=o=>(o.name+'-'+o.open).toLowerCase().replace(/[^a-z0-9]+/g,'-');
 const dl=rows=>`<dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
 const sec=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;
@@ -170,13 +164,13 @@ addEventListener('click',e=>{const tip=e.target.closest('[data-tip]');document.q
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if('retry'in d)return load();
  if(d.mode){THEME=d.mode;try{localStorage.setItem('ipowise.theme',THEME)}catch(e){}document.documentElement.dataset.theme=THEME;const y=scrollY;draw();scrollTo(0,y);return}
- if('tile'in d){F=!DUE&&F==='open'?'all':'open';DUE='';Q=''}else if(d.due){DUE=DUE===d.due?'':d.due;F='all';Q=''}else if(d.f){F=d.f;DUE='';Q=''}else if(d.v){V.has(d.v)?V.delete(d.v):V.add(d.v);Q=''}else if('mine'in d){MINE=!MINE;Q=''}else if('reset'in d){K='now';D=1}else if(d.k){D=K===d.k?-D:1;K=d.k}else if('flip'in d)D=-D;else return;
+ if('tile'in d){F=!DUE&&F==='open'?'all':'open';DUE='';Q=''}else if(d.due){DUE=DUE===d.due?'':d.due;F='all';Q=''}else if(d.f){F=d.f;DUE='';Q=''}else if(d.v){V.has(d.v)?V.delete(d.v):V.add(d.v);Q=''}else if('mine'in d){MINE=!MINE;Q=''}else if('reset'in d){K='now';D=1}else if('flip'in d)D=-D;else return;
  draw()});
 m.addEventListener('change',e=>{const t=e.target;if(t.id==='sort'){K=t.value;D=1;draw()}else if(t.dataset.app){setApp(t.dataset.app,t.value);const y=scrollY;draw();scrollTo(0,y)}});
 m.addEventListener('input',e=>{if(e.target.id==='q'){Q=e.target.value;document.getElementById('rows').innerHTML=results()}});
 addEventListener('storage',e=>{if(e.key==='ipowise.theme'){THEME=e.newValue;document.documentElement.dataset.theme=theme()}readApp();draw()});
 darkQ.addEventListener('change',()=>{document.documentElement.dataset.theme=theme();draw()});
 addEventListener('hashchange',()=>{draw();scrollTo(0,location.hash.length>1?0:back)});
-addEventListener('click',e=>{if(e.target.closest('td a'))back=scrollY},true);
+addEventListener('click',e=>{if(e.target.closest('a.row'))back=scrollY},true);
 setInterval(()=>{if(!['INPUT','SELECT'].includes(document.activeElement.tagName))load()},9e5);load();
 </script></body></html>
