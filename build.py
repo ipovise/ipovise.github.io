@@ -351,7 +351,7 @@ def page(r, co, chrome):
 <div class="strip">{"".join(f"<div><span>{k}</span><b>{v}</b></div>" for k, v in strip)}</div>
 <div class="two"><div>{money_box}{"".join(sections)}</div><aside class="side"><section class="c v"><h2>My verdict</h2>{verdict(r, chrome['join'])}</section></aside></div>
 <p class="stamp asof">Figures come from the stock exchange unless a note says otherwise. Check the prospectus before applying.</p>
-</main><script src="/ipo/page.js?v={chrome['v']}"></script></body></html>
+</main>{FOOTER}<script src="/ipo/page.js?v={chrome['v']}"></script></body></html>
 """
 
 
