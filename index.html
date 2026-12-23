@@ -40,6 +40,7 @@ td:nth-child(2){width:150px}
 .sme{color:var(--mute);font-size:13px;margin-left:8px}
 .seal{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:7px 10px;border:1.5px dashed var(--count);border-radius:6px;color:var(--count);background:color-mix(in srgb,var(--count) 7%,var(--paper));font:600 13px/1.3 var(--mono)}
 .seal svg{flex:none}.tag+small,.seal.mini{margin-top:2px}.seal.mini{padding:1px 6px;font-size:11px;gap:4px}.seal.mini svg{width:11px;height:11px}.big .seal{display:flex;width:fit-content;font-size:20px;padding:10px 18px;margin-top:8px}
+.unlock{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:8px;background:var(--count);color:var(--on);font:600 14px/1.3 var(--mono);text-decoration:none;text-align:center}.unlock:hover{filter:brightness(1.1)}.ubar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:18px;padding:14px 16px;border:1.5px dashed var(--count);border-radius:14px;background:var(--paper)}.ubar p{min-width:0;flex:1 1 240px}.ubar small{display:block;color:var(--mute);font-size:13px}
 .past{margin-top:22px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.past h2{color:var(--ink);font-size:17px;margin-bottom:4px}.past>p{color:var(--mute);font-size:13px;margin-bottom:6px}
 .past li{display:grid;grid-template-columns:minmax(0,1fr) 190px 80px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);list-style:none}.past a{font-weight:600;text-decoration:none}.past a:hover{text-decoration:underline}.past small{display:block;color:var(--mute);font-size:12px}.past .n{text-align:right}
 @media(max-width:700px){.past li{grid-template-columns:minmax(0,1fr) auto}.past li>div:first-child{grid-column:1/-1}.past .vd{min-width:0}}
@@ -122,6 +123,9 @@ const colour=t=>/^(strong )?avoid/i.test(t)?'var(--bad)':/risk/i.test(t)?'var(--
 const split=t=>{const r=/^((?:strong )?(?:apply|avoid))\b[\s,:-]*(.*)$/i.exec(t);return r?[r[1],r[2].replace(/^\((.*)\)$/,'$1')]:[t,'']};
 const LOCK='<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>';
 const seal=(c='')=>`<span class="seal ${c}" title="The verdict opens to everyone once the shares list">${LOCK}Sealed till listing</span>`;
+const JOIN='https://t.me/MarketMintJoinBot?start=ipo';
+const unlock=t=>`<a class="unlock" href="${JOIN}" target="_blank" rel="noopener">${LOCK}${t}</a>`;
+const unlockBar=()=>{const n=DATA.ipos.filter(o=>o.sealed).length;return n?`<div class="ubar"><p><b>${n} ${n===1?'verdict is':'verdicts are'} sealed till listing</b><small>See Apply or Avoid before the IPO closes, in our paid Telegram channel. Pay by UPI.</small></p>${unlock('Unlock from ₹499 a month')}</div>`:''};
 const verdict=o=>{if(o.sealed)return seal();if(!o.verdict)return dash('No verdict for this IPO yet');const [a,b]=split(o.verdict.text);
  return `<span class="vd" style="--c:${colour(o.verdict.text)}">${esc(a)}</span>`+[b,o.verdict.why].filter(Boolean).map(t=>`<span class="why">${esc(t[0].toUpperCase()+t.slice(1))}</span>`).join('')};
 const state=o=>NOW<o.open?'soon':NOW<=o.close?'open':o.list&&o.list<=NOW?'listed':'closed';
@@ -231,7 +235,7 @@ function record(){
  const pct=o=>o.listed_pct==null?dash('Listing price is not available yet'):`<span style="color:var(--${o.listed_pct<0?'bad':'good'})">${o.listed_pct>0?'+':''}${o.listed_pct}%</span>`;
  return `<section class="past"><h2>Already listed · open to all</h2><p>Every verdict on a listed IPO in this list, right or wrong, with the price change at listing</p><ul>${l.map(o=>`<li><div>${link(o)}<small>listed ${day(o.list)}</small></div><div>${verdict(o)}</div><div class="n">${pct(o)}</div></li>`).join('')||'<li><small>No listed IPO has a verdict yet</small></li>'}</ul></section>`}
 function list(){
- return head('ipovise',`<div class="right"><p class="stamp">Updated ${fmtStamp(DATA.updated)}</p>${modes()}</div>`)+warnings()+todayBlock()+
+ return head('ipovise',`<div class="right"><p class="stamp">Updated ${fmtStamp(DATA.updated)}</p>${modes()}</div>`)+warnings()+unlockBar()+todayBlock()+
  `<div class="fwrap"><div class="bar"><input type="search" id="q" placeholder="Search by company name" aria-label="Search by company name" value="${esc(Q)}" autocomplete="off"><button id="fbtn" aria-expanded="${OPEN}" aria-controls="panel">${fbtn()}</button><div id="chips">${chips()}</div></div>
  <div class="panel" id="panel" role="dialog" aria-label="Filters"${OPEN?'':' hidden'}>${panel()}</div></div>
  <label id="sorter">Sort by <select id="sort"><option value="now">Date</option>${COLS.map(([n,k])=>`<option value="${k}" ${K===k?'selected':''}>${n}</option>`).join('')}</select><button data-flip aria-label="Reverse the order">${D>0?'▲':'▼'}</button></label>
@@ -248,7 +252,7 @@ function lots(o){const c=cost(o);if(!c)return '<p>Price or lot size not announce
 function detail(o){
  const late='Not available from the exchange for this IPO';
  const c=o.cats||{},x=v=>v==null?dash(late):v.toFixed(2)+'x';
- return head(esc(o.name),`<div class="right"><a href="#">All IPOs</a>${modes()}</div>`)+`<div>${tags(o)}</div>${warnings()}<div class="big"><p class="stamp">My verdict</p>${verdict(o)}${o.sealed?'<p class="stamp">Opens to everyone once the shares list</p>':o.verdict?`<p class="stamp">Posted ${day(o.verdict.on)}</p>`:''}</div><div class="grid">`+
+ return head(esc(o.name),`<div class="right"><a href="#">All IPOs</a>${modes()}</div>`)+`<div>${tags(o)}</div>${warnings()}<div class="big"><p class="stamp">My verdict</p>${verdict(o)}${o.sealed?`<p class="stamp">Opens to everyone once the shares list</p><p>${unlock('Unlock now from ₹499')}</p>`:o.verdict?`<p class="stamp">Posted ${day(o.verdict.on)}</p>`:''}</div><div class="grid">`+
  sec('Overview',dl([['Board',o.sme?'SME':'Mainboard'],['Status',STATE[state(o)]],['Price',price(o)],['One lot',o.lot?`${o.lot.toLocaleString('en-IN')} shares, ${lotCost(o)}`:dash('Lot size not announced yet')],['Issue size',size(o.size)],['Face value',money(o.face,late)]]))+
  sec('Dates',`<ol class="line">${[['Opens',o.open],['Closes',o.close],['Allotment',o.allot],['Listing',o.list]].map(([n,d])=>`<li class="${d&&d<=NOW?'done':''}"><span>${n}</span><b>${day(d)}</b></li>`).join('')}</ol>${o.listed_pct==null?'':`<p class="small">Listed ${o.listed_pct>=0?'above':'below'} the issue price by ${Math.abs(o.listed_pct)}%</p>`}`)+
  sec('Demand (times asked for)',NOW<o.open?'<p>Applications have not opened yet</p>':dl([['Big institutions (QIB)',x(c.qib)],['Wealthy investors (NII)',x(c.nii)],['Small investors (Retail)',x(c.retail)],['Total',demand(o)]]))+
