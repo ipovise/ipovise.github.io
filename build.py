@@ -15,6 +15,8 @@ SRC = "https://raw.githubusercontent.com/marketmiint/marketmiint.github.io/ipo/i
 SITE = "https://ipovise.in"
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 HOME = (ROOT / "index.html").read_text()
+FOOTER = re.search(r'<footer class="site">.*?</footer>', HOME).group(0)
+INFO = ("about", "how-to-apply", "disclaimer", "privacy", "terms", "refunds", "contact")
 
 EXTRA = """
 h1{margin-top:20px}.tags{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.tags b{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid #444;color:#fff}.tags b.live{color:#3ddc84;border-color:#3ddc84}
@@ -324,7 +326,7 @@ def page(r, co, chrome):
 <div class="strip">{"".join(f"<div><span>{k}</span><b>{v}</b></div>" for k, v in strip)}</div>
 <div class="two"><div>{money_box}{"".join(sections)}</div><aside class="side"><section class="c v"><h2>My verdict</h2>{verdict(r, chrome['join'])}</section></aside></div>
 <p class="stamp asof">Figures come from the stock exchange. Check the prospectus before applying.</p>
-</main><script src="/ipo/page.js?v={chrome['v']}"></script></body></html>
+</main>{FOOTER}<script src="/ipo/page.js?v={chrome['v']}"></script></body></html>
 """
 
 
@@ -364,7 +366,7 @@ def main():
         (out / s / "index.html").write_text(page(r, companies.get(s, {}), chrome))
     store.write_text(json.dumps(kept, ensure_ascii=False, indent=0, sort_keys=True) + "\n")
     (out / "pages.json").write_text(json.dumps(links, separators=(",", ":"), sort_keys=True))
-    urls = [f"{SITE}/"] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
+    urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                       + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>\n")
     print("pages", len(kept))
