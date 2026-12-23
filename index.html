@@ -122,7 +122,8 @@ const tags=o=>TAGS.filter(([k])=>o[k]===NOW).map(([,n,c])=>`<span class="due" st
 const COLS=[['IPO','name'],['My verdict','v'],['Opens','open',1],['Closes','close'],['Price','price'],['One lot','cost'],['Size','size',1],['Demand','sub'],['Listing','list']];
 const RANK=o=>{if(!o.verdict)return null;const t=o.verdict.text.toLowerCase();return t.startsWith('strong apply')?5:t.startsWith('apply')?(t.includes('risk')?3:4):t.startsWith('strong avoid')?1:2};
 const group=o=>{const s=state(o);return o.close===NOW?0:s==='open'?1:s==='soon'?2:o.allot===NOW||o.list===NOW?3:s==='closed'?4:5};
-const NOWRANK=o=>{const g=group(o),d=Date.parse(g===2?o.open:g===5?o.list:o.close)/864e5;return g*1e6+(g>3?-d:d)};
+const shownDate=o=>{const s=state(o);return s==='soon'?o.open:s==='open'?o.close:o.list};
+const NOWRANK=o=>{const d=shownDate(o),t=d?Date.parse(d)/864e5:1e5;return (d&&d<NOW?1e6-t:t)+group(o)/10};
 const VF=[['strong','Strong Apply'],['apply','Apply'],['risk','Apply with risk'],['avoid','Avoid']];
 const vkind=o=>{const r=RANK(o);return r==null?'':r===5?'strong':r===4?'apply':r===3?'risk':'avoid'};
 let Q='';
@@ -215,15 +216,15 @@ function results(){
  return `${q?`<p class="small">Searching all IPOs (filters not used), ${rows.length} found</p>`:n?`<p class="small">Showing ${rows.length} of ${DATA.ipos.length} IPOs</p>`:''}<table><thead><tr>${COLS.map(([n,k,w])=>`<th class="${w?'wide':''}" aria-sort="${K===k?(D>0?'ascending':'descending'):'none'}"><button data-k="${k}">${n}${K===k?(D>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="9">${none}</td></tr>`}</tbody></table>`}
 function statusTag(o){const s=state(o),[n,c]=s==='open'?(o.close===NOW?['Closes today','bad']:o.open===NOW?['Opens today','accent']:['Open','good']):s==='soon'?['Upcoming','accent']:s==='closed'?(o.allot===NOW?['Allotment today','warn']:['Waiting to list','warn']):o.list===NOW?['Listed today','good']:['Listed','mute'];
  return `<span class="due" style="--c:var(--${c})">${n}</span>`}
-function when(o){const s=state(o),[d,l]=s==='soon'?[o.open,'opens']:s==='open'?[o.close,'closes']:[o.list,s==='listed'?'listed':'lists'];
+function when(o){const s=state(o),d=shownDate(o),l=s==='soon'?'opens':s==='open'?'closes':s==='listed'?'listed':'lists';
  if(!d)return `<span class="date"><b>TBA</b><span>${l}</span></span>`;const x=new Date(d+'T12:00:00');
  return `<span class="date"><b>${x.getDate()}</b><span>${x.toLocaleDateString('en-IN',{month:'short'})}</span><span>${l}</span></span>`}
 function list(){
  return head('ipovise',`<div class="right"><p class="stamp">Updated ${fmtStamp(DATA.updated)}</p>${modes()}</div>`)+warnings()+todayBlock()+
  `<div class="fwrap"><div class="bar"><input type="search" id="q" placeholder="Search by company name" aria-label="Search by company name" value="${esc(Q)}" autocomplete="off"><button id="fbtn" aria-expanded="${OPEN}" aria-controls="panel">${fbtn()}</button><div id="chips">${chips()}</div></div>
  <div class="panel" id="panel" role="dialog" aria-label="Filters"${OPEN?'':' hidden'}>${panel()}</div></div>
- <label id="sorter">Sort by <select id="sort"><option value="now">Closing date</option>${COLS.map(([n,k])=>`<option value="${k}" ${K===k?'selected':''}>${n}</option>`).join('')}</select><button data-flip aria-label="Reverse the order">${D>0?'▲':'▼'}</button></label>
- ${K==='now'&&D>0?'':'<p><button data-reset>Back to closing date order</button></p>'}
+ <label id="sorter">Sort by <select id="sort"><option value="now">Date</option>${COLS.map(([n,k])=>`<option value="${k}" ${K===k?'selected':''}>${n}</option>`).join('')}</select><button data-flip aria-label="Reverse the order">${D>0?'▲':'▼'}</button></label>
+ ${K==='now'&&D>0?'':'<p><button data-reset>Back to date order</button></p>'}
  <div id="rows">${results()}</div>
  <p class="small">Tap a name for full details</p>`}
 const slug=o=>(o.name+'-'+o.open).toLowerCase().replace(/[^a-z0-9]+/g,'-');
