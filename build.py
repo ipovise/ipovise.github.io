@@ -4,6 +4,7 @@ Run: python3 build.py            (reads the live IPO data)
 What the exchange does not publish goes in companies.json, by page name: web, logo ("dark": true for a white logo),
 about, value_cr, registrar, lead, rhp, and quota rows [group, note, shares] with quota_src."""
 import datetime as dt
+import hashlib
 import html
 import json
 import re
@@ -36,6 +37,7 @@ html{scroll-behavior:smooth}.c{scroll-margin-top:12px;padding:18px}.c h2{color:v
 .intro{font-size:17px;margin:18px 0 0;max-width:720px}.toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.toc a{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 14px;text-decoration:none;font-size:14px}
 .money{text-align:center;padding:26px 18px}.money .amt{font:600 clamp(32px,11vw,46px)/1.15 var(--mono)}.step{display:flex;gap:14px;justify-content:center;align-items:center;margin:14px 0}.step button{width:48px;height:48px;font-size:22px}.step input{width:70px;height:48px;text-align:center;font:600 20px var(--mono);border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 .scroll{overflow-x:auto}table.quota{display:table!important;width:100%;margin:0;border-collapse:collapse;border-spacing:0;font-size:14px}table.quota thead{display:table-header-group!important}table.quota tbody{display:table-row-group!important}table.quota tr{display:table-row!important;background:none;border:0;margin:0;padding:0}table.quota th,table.quota td{display:table-cell!important;width:auto;margin:0;padding:8px 4px;background:none!important;border-radius:0;border-bottom:1px solid #8883;text-align:right;vertical-align:top;font-family:var(--body);font-size:inherit}table.quota th:first-child{text-align:left}table.quota small{display:block;font-weight:400;opacity:.65}table.quota thead th{font-size:12px;opacity:.65}table.quota .sm th{padding-left:16px;font-weight:400}table.quota .sm td{opacity:.7}table.quota .tot *{font-weight:700}table.quota td{white-space:nowrap}table.quota td::before{content:none!important}@media(max-width:480px){table.quota{font-size:12px}}
+.more{margin-top:14px}.more ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 18px}.more li{border-top:1px solid var(--line);padding:10px 0;min-width:0}.more li a{font-weight:600;overflow-wrap:anywhere}.more li small{display:block;color:var(--mute);font-size:12px}.more p{margin-top:12px}.more p a{text-decoration:underline}
 #c p{margin:0 0 12px}#c a,#a a{text-decoration:underline}#f details{border-top:1px solid #8883;padding:10px 0}#f summary{cursor:pointer;font-weight:600}#f p{margin:8px 0 0}.asof{margin-top:24px}
 """
 
@@ -258,6 +260,31 @@ def verdict(r, join):
     return f'<span class="vd" style="--c:{colour(v["text"])}">{esc(head)}</span>{notes}<p class="stamp">Posted {day(v["on"])}</p>'
 
 
+def others(r, kept):
+    """Links to the six IPOs that opened around the same time, so that every IPO page is linked from others"""
+    order = sorted(kept.values(), key=lambda x: (x["open"], x["slug"]))
+    i = next(k for k, x in enumerate(order) if x["slug"] == r["slug"])
+    near = {order[(i + d) % len(order)]["slug"]: order[(i + d) % len(order)] for d in (1, -1, 2, -2, 3, -3)}
+    near.pop(r["slug"], None)
+    items = "".join(f'<li><a href="/ipo/{x["slug"]}/">{esc(x["name"])} IPO</a><small>{"SME" if x.get("sme") else "Mainboard"}, '
+                    f'opens {day(x["open"], "%-d %b %Y")}, closes {day(x["close"], "%-d %b %Y")}</small></li>'
+                    for x in sorted(near.values(), key=lambda x: x["open"], reverse=True))
+    return f'<nav class="c more" aria-label="Other IPOs"><h2>Other IPOs</h2><ul>{items}</ul><p><a href="/">See all IPOs</a></p></nav>' if items else ""
+
+
+def lastmod(urls):
+    """The day each page last changed, for the sitemap"""
+    store = ROOT / "ipo" / "lastmod.json"
+    seen = json.loads(store.read_text()) if store.exists() else {}
+    today, out = dt.datetime.now(IST).date().isoformat(), {}
+    for u in urls:
+        text = (ROOT / u[len(SITE) + 1:] / "index.html").read_text()
+        mark = hashlib.sha1(re.sub(r"\?v=\w+", "", text).encode()).hexdigest()[:12]     # a style change alone is not news
+        out[u] = seen[u] if seen.get(u, [""])[0] == mark else [mark, today]
+    store.write_text(json.dumps(out, indent=0, sort_keys=True) + "\n")
+    return {u: d for u, (_, d) in out.items()}
+
+
 def page(r, co, chrome):
     name, sme = r["name"], r.get("sme")
     o, c, a, l = r["open"], r["close"], r.get("allot"), r.get("list")
@@ -376,6 +403,7 @@ def page(r, co, chrome):
 <nav class="toc" aria-label="Jump to">{"".join(toc)}</nav>
 <div class="strip">{"".join(f"<div><span>{k}</span><b>{v}</b></div>" for k, v in strip)}</div>
 <div class="two"><div>{money_box}{"".join(sections)}</div><aside class="side"><section class="c v"><h2>My verdict</h2>{verdict(r, chrome['join'])}</section></aside></div>
+{chrome["more"](r)}
 <p class="stamp asof">Figures come from the stock exchange unless a note says otherwise. Check the prospectus before applying.</p>
 </main>{FOOTER}<script src="/ipo/page.js?v={chrome['v']}"></script></body></html>
 """
@@ -409,6 +437,7 @@ def main():
     css = HOME[HOME.index("<style>") + 7:HOME.index("</style>")] + EXTRA
     chrome = {"logo": re.search(r"LOGO='(<svg.*?</svg>)'", HOME, re.S).group(1),
               "join": re.search(r"const JOIN='(https://[^']+)'", HOME).group(1),
+              "more": lambda r: others(r, kept),
               "v": format(sum((i + 1) * ord(ch) for i, ch in enumerate(css + JS)) % 16 ** 8, "x")}
     (out / "page.css").write_text(css)
     (out / "page.js").write_text(JS)
@@ -417,10 +446,11 @@ def main():
         (out / s / "index.html").write_text(page(r, companies.get(s, {}), chrome))
     store.write_text(json.dumps(kept, ensure_ascii=False, indent=0, sort_keys=True) + "\n")
     (out / "pages.json").write_text(json.dumps(links, separators=(",", ":"), sort_keys=True))
-    urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
-    (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-                                      + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>\n")
     (ROOT / "index.html").write_text(re.sub(r"<!--list-->.*?<!--/list-->", lambda _: f"<!--list-->{home_list(kept)}<!--/list-->", HOME, flags=re.S))
+    urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
+    changed = lastmod(urls)
+    (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                                      + "".join(f"<url><loc>{u}</loc><lastmod>{changed[u]}</lastmod></url>" for u in urls) + "</urlset>\n")
     print("pages", len(kept))
 
 
