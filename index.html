@@ -278,9 +278,9 @@ addEventListener('hashchange',()=>{draw();scrollTo(0,location.hash.length>1?0:ba
 addEventListener('click',e=>{if(e.target.closest('td a,.c a'))back=scrollY},true);
 setInterval(()=>{if(!['INPUT','SELECT'].includes(document.activeElement.tagName))load()},9e5);load();
 </script><script>
-// decorative moving price line behind the whole page (not market data)
+// decorative still price line behind the whole page (not market data)
 (()=>{const c=document.getElementById('bg'),g=c.getContext('2d');if(!g)return;
-const still=matchMedia('(prefers-reduced-motion:reduce)'),STEP=48,SPEED=14;
+const STEP=48;
 let W,H,pts=[],v=0,off=0,lo,hi,last=0;
 const next=()=>v+=Math.random()*2.6-.9;
 function size(){const r=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*r;c.height=H*r;g.setTransform(r,0,0,r,0,0);
@@ -302,14 +302,8 @@ function paint(snap){
  line();g.strokeStyle=`rgba(${rgb},${dark?.55:.6})`;g.lineWidth=2;g.lineJoin='round';g.stroke();
  g.fillStyle=`rgba(${rgb},.9)`;g.beginPath();g.arc(head,Y(tip),4,0,7);g.fill();
  g.fillStyle=`rgba(${rgb},.18)`;g.beginPath();g.arc(head,Y(tip),9+3*Math.sin(Date.now()/400),0,7);g.fill()}
-function tick(t){requestAnimationFrame(tick);
- if(t-last<33)return;const dt=Math.min(t-last,100);last=t;
- if(still.matches)return;
- off+=SPEED*dt/1000;pts.moved=(pts.moved||0)+SPEED*dt/1000;
- while(off>=STEP){off-=STEP;const m=pts.moved;pts.shift();pts.push(next());pts.moved=m}
- paint()}
 addEventListener('resize',size);
 new MutationObserver(()=>paint()).observe(document.documentElement,{attributeFilter:['data-theme']});
-size();requestAnimationFrame(tick)})();
+size()})();
 </script>
 </body></html>
