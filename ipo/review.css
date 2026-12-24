@@ -83,6 +83,8 @@ body.review header{margin:0;padding-left:max(16px,calc(50vw - 524px));padding-ri
 body.review .tip{display:none}
 body.review .line{display:block}body.review .cols{margin:0}
 body.review table{display:table}body.review thead{display:table-header-group}body.review tbody{display:table-row-group}body.review tr{display:table-row}body.review td,body.review th{display:table-cell}
+body.review td,body.review td:last-child{padding:8px 5px}
+@media(max-width:480px){body.review td,body.review td:last-child{padding:7px 3px}}
 body.review .after,body.review .morelive{max-width:1048px;margin:0 auto;padding:0 16px}
 body.review .after{padding-top:16px}body.review .morelive{padding-bottom:32px}
 body.review .now h2{margin:0;font-size:24px;color:var(--ink)}
