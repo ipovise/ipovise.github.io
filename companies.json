@@ -109,6 +109,8 @@
   "quota_src": "chittorgarh.com"
  },
  "neptune-holidays": {
+  "value_cr": 120,
+  "rhp": "https://neptuneholidays.com/investor-reports/RHP_Neptune_15.12.2026%20(1).pdf",
   "web": "https://www.neptuneholidays.com/",
   "logo": "https://www.neptuneholidays.com/img/logo.png",
   "about": "Neptune Holidays is a travel company, started in Kolkata in 2009, that arranges holidays and related services in India and abroad.",
