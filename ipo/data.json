@@ -537,11 +537,11 @@
 "krishna-buildspace": {
 "allot": "2026-12-28",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_KBUILD.zip",
-"at": "2026-12-24T18:05+05:30",
+"at": "2026-12-24T20:05+05:30",
 "cats": {
 "nii": 10.031555555555556,
 "qib": 1.9044444444444444,
-"retail": 7.647714285714286
+"retail": 7.647746031746032
 },
 "close": "2026-12-24",
 "face": 10.0,
@@ -588,7 +588,7 @@
 14.204222222222223
 ]
 },
-"sub": 6.517603174603175,
+"sub": 6.517619047619047,
 "symbol": "KBUILD"
 },
 "lalbaba-engineering": {
@@ -934,11 +934,11 @@
 "sagar-defence-engineering": {
 "allot": "2026-12-28",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_SDE.zip",
-"at": "2026-12-24T18:05+05:30",
+"at": "2026-12-24T20:05+05:30",
 "cats": {
 "nii": 1.7274334502828035,
 "qib": 1.395779471867234,
-"retail": 2.8139240024352365
+"retail": 2.81392817853053
 },
 "close": "2026-12-24",
 "face": 2.0,
@@ -993,7 +993,7 @@
 2.491884481886036
 ]
 },
-"sub": 1.7420170461371955,
+"sub": 1.7420177944539488,
 "symbol": "SDE"
 },
 "shreyas-fabtech": {
@@ -1184,11 +1184,11 @@
 "supreet-chemicals": {
 "allot": "2026-12-28",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_SUPREET.zip",
-"at": "2026-12-24T18:05+05:30",
+"at": "2026-12-24T20:05+05:30",
 "cats": {
 "nii": 118.5160873697855,
 "qib": 27.379693538636975,
-"retail": 18.938610489021478
+"retail": 18.938690889015273
 },
 "close": "2026-12-24",
 "face": 2.0,
@@ -1235,7 +1235,7 @@
 72.63392800312488
 ]
 },
-"sub": 42.68837874984034,
+"sub": 42.68841894983916,
 "symbol": "SUPREET"
 },
 "svatantra-microfin": {
@@ -1308,7 +1308,8 @@
 },
 "transline-technologies": {
 "allot": "2026-12-31",
-"at": "2026-12-24T14:05+05:30",
+"anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_TRANSLINE.zip",
+"at": "2026-12-24T20:05+05:30",
 "close": "2026-12-30",
 "face": 2.0,
 "lead": [
@@ -1324,7 +1325,7 @@
 "registrar": "Bigshare Services Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_TRANSLINE.zip",
 "size": 429.07,
-"size_text": "Initial Public Offering comprising of Offer of sale up to 16,191,500 Equity Shares.",
+"size_text": "Initial Public Offering comprising of Offer of sale up to 16,191,500 Equity Shares. (Including Anchor allocation portion of 48,57,450 Equity Shares)",
 "slug": "transline-technologies",
 "sme": false,
 "symbol": "TRANSLINE"

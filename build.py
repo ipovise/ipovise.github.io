@@ -270,6 +270,28 @@ SOURCE = ("Source: the company's Red Herring Prospectus and exchange subscriptio
           "It does not rate IPOs or tell you to apply or avoid, and it is not investment advice.")
 
 
+def after_listing(html, r):
+    """Review text is written before listing. Once the shares trade, reword the parts that have gone stale."""
+    l, pct = r.get("list"), r.get("listed_pct")
+    if not l or (pct is None and l >= dt.datetime.now(IST).date().isoformat()):
+        return html
+    on = day(l, "%-d %B %Y")
+    result = (f"Listed on {on} at {'+' if pct > 0 else ''}{pct}% against the issue price." if pct is not None
+              else f"Listing price: {dash(f'The shares listed on {on}. The listing price has not reached our data yet.')}")
+    html = re.sub(r'<p class="small">Listing price: <button.*?</p>', lambda _: f'<p class="small">{result}</p>', html, flags=re.S)
+    html = re.sub(r"\bthe shares are due to list on ", "the shares listed on ", html)
+    return re.sub(r"\blisting(?: is)?(?: due)? on (?=\d)", "listed on ", html)
+
+
+def review_desc(r):
+    """The line Google shows under a review's title"""
+    plan, price, low = lot_plan(r), r.get("price"), r.get("low")
+    band = (f"{money(low)} to {money(price)}" if low and price and low < price else money(price)) if price else None
+    return (f"{short(r['name'])} IPO review: {day(r['open'])} to {day(r['close'], '%-d %b %Y')}"
+            + (f", price {band}" if band else "") + (f", minimum {money(plan[0] * plan[1])}" if plan else "")
+            + ". Business, profits, use of money and risks.")
+
+
 def review_page(html, r, slug_):
     """Adds the long review in reviews/<slug>.json + .html. Edit those files to change it; "published": false hides it."""
     meta_file = ROOT / "reviews" / f"{slug_}.json"
@@ -296,6 +318,8 @@ def review_page(html, r, slug_):
     title = esc(meta["title"])
     html = re.sub(r"<title>.*?</title>", lambda _: f"<title>{title}</title>", html, count=1, flags=re.S)
     html = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m.group(1) + title, html, count=1)
+    desc = esc(review_desc(r))
+    html = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*', lambda m: m.group(1) + desc, html)
     html = re.sub(r'(<link rel="stylesheet" href="/ipo/page.css[^>]*>)', r'\1<link rel="stylesheet" href="/ipo/review.css">', html, count=1)
     html = html.replace("<body ", '<body class="review" ', 1)
     html = html.replace(f"<h1>{esc(r['name'])} IPO</h1>", f"<h2>{esc(r['name'])} IPO</h2>", 1)
@@ -310,7 +334,7 @@ def review_page(html, r, slug_):
             break
     html = html[:end] + f'</div>{chapters}<p class="wrap small src">{SOURCE}</p><div class="morelive">' + html[end:]
     html = html.replace("</main>", "</div><div id=\"tip\" role=\"tooltip\"></div></main>", 1)
-    return html.replace("</body>", '<script src="/ipo/review.js"></script></body>', 1)
+    return after_listing(html.replace("</body>", '<script src="/ipo/review.js"></script></body>', 1), r)
 
 
 def page(r, co, chrome):
