@@ -3,7 +3,7 @@ Run: python3 build.py            (reads the live IPO data)
      python3 build.py ipo.json   (reads a local copy)
 What the exchange does not publish goes in companies.json, by page name: web, logo ("dark": true for a white logo),
 about, value_cr, registrar, lead, rhp, and quota rows [group, note, shares] with quota_src."""
-import datetime as dt
+import os, datetime as dt
 import hashlib
 import html
 import json
@@ -266,6 +266,49 @@ def lastmod(urls):
     return {u: d for u, (_, d) in out.items()}
 
 
+def review_page(html, r, slug_):
+    """Adds the long review in reviews/<slug>.json + .html. Edit those files to change it; "published": false hides it."""
+    meta_file = ROOT / "reviews" / f"{slug_}.json"
+    if not meta_file.exists():
+        return html
+    meta = json.loads(meta_file.read_text())
+    if not (meta.get("published") or os.environ.get("DRAFTS")):
+        return html
+    art, chapters = meta_file.with_suffix(".html").read_text().split("<!--chapters-->")
+    price, low, lot = r.get("price"), r.get("low"), r.get("lot")
+    gone = dash("The exchange has not given this figure yet.")
+    stats = [("Price per share", (f"{money(low)} to " if low and low != price else "") + money(price) if price else gone),
+             ("One lot", money(price * lot) if price and lot else gone),
+             ("Issue size", f"₹{r['size']:,.2f}".rstrip("0").rstrip(".") + " cr" if r.get("size") else gone),
+             ("Subscribed", f"{r['sub']:.2f}x" if r.get("sub") is not None else gone)]
+    cover = (f'<div class="cover"><div class="wrap"><div class="head"><div><h1>{esc(meta["heading"])}</h1><p class="lead">{esc(meta["intro"])}</p></div>'
+             f'<div class="shot">{art}</div></div><div class="stats">'
+             + "".join(f'<div class="stat"><small>{k}</small><b>{v}</b></div>' for k, v in stats) + "</div></div></div>")
+    ids = re.findall(r'<section id="(\w+)"', chapters)
+    names = {"glance": "At a glance", "business": "Business", "profit": "Financials", "use": "Use of money", "holding": "Who is selling",
+             "peers": "Price check", "strengths": "Strengths", "risks": "Risks"}
+    live = re.search(r'<nav class="toc"[^>]*>(.*?)</nav>', html, re.S)
+    chips = "".join(f'<a href="#{i}">{names.get(i, i.title())}</a>' for i in ids) + (live.group(1) if live else "")
+    title = esc(meta["title"])
+    html = re.sub(r"<title>.*?</title>", lambda _: f"<title>{title}</title>", html, count=1, flags=re.S)
+    html = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m.group(1) + title, html, count=1)
+    html = re.sub(r'(<link rel="stylesheet" href="/ipo/page.css[^>]*>)', r'\1<link rel="stylesheet" href="/ipo/review.css">', html, count=1)
+    html = html.replace("<body ", '<body class="review" ', 1)
+    html = html.replace(f"<h1>{esc(r['name'])} IPO</h1>", f"<h2>{esc(r['name'])} IPO</h2>", 1)
+    html = re.sub(r'<p class="intro">.*?</p>\n?', "", html, count=1, flags=re.S)
+    html = re.sub(r'<nav class="toc"[^>]*>.*?</nav>\n?', "", html, count=1, flags=re.S)
+    html = html.replace('<div class="now">', f'{cover}<nav class="chips" aria-label="Page sections">{chips}</nav><div class="after"><div class="now">', 1)
+    depth = 0                                  # find where the live status box closes
+    for m in re.finditer(r"<div\b|</div>", html[html.index('<div class="now">'):]):
+        depth += -1 if m.group() == "</div>" else 1
+        if not depth:
+            end = html.index('<div class="now">') + m.end()
+            break
+    html = html[:end] + f'</div>{chapters}<div class="morelive">' + html[end:]
+    html = html.replace("</main>", "</div><div id=\"tip\" role=\"tooltip\"></div></main>", 1)
+    return html.replace("</body>", '<script src="/ipo/review.js"></script></body>', 1)
+
+
 def page(r, co, chrome):
     name, sme = r["name"], r.get("sme")
     o, c, a, l = r["open"], r["close"], r.get("allot"), r.get("list")
@@ -424,7 +467,7 @@ def main():
     (out / "page.js").write_text(JS)
     for s, r in kept.items():
         (out / s).mkdir(exist_ok=True)
-        (out / s / "index.html").write_text(page(r, companies.get(s, {}), chrome))
+        (out / s / "index.html").write_text(review_page(page(r, companies.get(s, {}), chrome), r, s))
     store.write_text(json.dumps(kept, ensure_ascii=False, indent=0, sort_keys=True) + "\n")
     (out / "pages.json").write_text(json.dumps(links, separators=(",", ":"), sort_keys=True))
     (ROOT / "index.html").write_text(re.sub(r"<!--list-->.*?<!--/list-->", lambda _: f"<!--list-->{home_list(kept)}<!--/list-->", HOME, flags=re.S))
