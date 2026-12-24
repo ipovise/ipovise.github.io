@@ -266,6 +266,10 @@ def lastmod(urls):
     return {u: d for u, (_, d) in out.items()}
 
 
+SOURCE = ("Source: the company's Red Herring Prospectus and exchange subscription data. ipovise gives information only. "
+          "It does not rate IPOs or tell you to apply or avoid, and it is not investment advice.")
+
+
 def review_page(html, r, slug_):
     """Adds the long review in reviews/<slug>.json + .html. Edit those files to change it; "published": false hides it."""
     meta_file = ROOT / "reviews" / f"{slug_}.json"
@@ -304,7 +308,7 @@ def review_page(html, r, slug_):
         if not depth:
             end = html.index('<div class="now">') + m.end()
             break
-    html = html[:end] + f'</div>{chapters}<div class="morelive">' + html[end:]
+    html = html[:end] + f'</div>{chapters}<p class="wrap small src">{SOURCE}</p><div class="morelive">' + html[end:]
     html = html.replace("</main>", "</div><div id=\"tip\" role=\"tooltip\"></div></main>", 1)
     return html.replace("</body>", '<script src="/ipo/review.js"></script></body>', 1)
 
