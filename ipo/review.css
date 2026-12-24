@@ -92,3 +92,4 @@ body.review .chips a{white-space:nowrap}
 body.review{padding-bottom:0}
 :root[data-theme=dark] body.review .shot,:root[data-theme=dark] body.review .pic{background:#22252a!important}
 body.review section{scroll-margin-top:64px}
+body.review .nums td{text-align:right}body.review .nums th:first-child{text-align:left}
