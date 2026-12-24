@@ -25,12 +25,14 @@
  "shriram-food-industry": {
   "web": "https://www.shriramfood.com/",
   "logo": "https://www.shriramfood.com/wp-content/uploads/2026/12/shriram-food-170x98.jpg",
-  "about": "Shriram Food Industry mainly exports rice, selling to other businesses in overseas markets. It is part of the Greta Group of Companies."
+  "about": "Shriram Food Industry mainly exports rice, selling to other businesses in overseas markets. It is part of the Greta Group of Companies.",
+  "value_cr": 600
  },
  "transline-technologies": {
   "web": "https://translineindia.com/",
   "logo": "https://translineindia.com/images/default/transline-white-logo.png",
-  "value_cr": 2376, "about": "Transline Technologies makes video surveillance and security systems that use AI, for shops, government, banks and other customers in India.",
+  "value_cr": 2376,
+  "about": "Transline Technologies makes video surveillance and security systems that use AI, for shops, government, banks and other customers in India.",
   "dark": true
  },
  "maharaja-polyfab": {
