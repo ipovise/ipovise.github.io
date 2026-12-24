@@ -118,7 +118,7 @@
 "appl-containers": {
 "allot": "2026-12-22",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_APPLCONTNR.zip",
-"at": "2026-12-24T14:05+05:30",
+"at": "2026-12-24T18:05+05:30",
 "cats": {
 "nii": 11.856480640854473,
 "qib": 12.431607476635515,
@@ -157,6 +157,7 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_APPLCONTNR.zip",
 "registrar": "Bigshare Services Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_APPLCONTNR.zip",
+"sector": "Other Industrial Products",
 "size": 306.72,
 "size_text": "Initial Public Offer comprising of Fresh Issue aggregating up to 12,30,000 Equity Shares and Offer for sale upto 25,15,000 Equity shares (Including Anchor allocation portion of 11,23,500 Equity Shares)",
 "slug": "appl-containers",
@@ -243,7 +244,7 @@
 "carlsberg-india": {
 "allot": "2026-12-22",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_CARLINDIA.zip",
-"at": "2026-12-24T14:05+05:30",
+"at": "2026-12-24T18:05+05:30",
 "cats": {
 "nii": 46.576281467463055,
 "qib": 177.99993195931654,
@@ -283,6 +284,7 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_CARLINDIA.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_CARLINDIA.zip",
+"sector": "Breweries & Distilleries",
 "size": 3672.8,
 "size_text": "Initial Public offer comprising of Offer for Sale of up to 86,418,887 Equity Shares (including Anchor reservation portion of 2,59,25,665 Equity Shares)",
 "slug": "carlsberg-india",
@@ -383,7 +385,7 @@
 },
 "harit-industries": {
 "allot": "2026-12-22",
-"at": "2026-12-24T14:05+05:30",
+"at": "2026-12-24T18:05+05:30",
 "cats": {
 "nii": 0.0,
 "qib": 0.0
@@ -396,6 +398,7 @@
 "name": "Harit Industries",
 "open": "2026-12-17",
 "price": 120.0,
+"sector": "Other Textile Products",
 "size": 70.0,
 "slug": "harit-industries",
 "sme": true,
@@ -405,7 +408,7 @@
 "hotel-polo-towers": {
 "allot": "2026-12-22",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_HOTELPOLO.zip",
-"at": "2026-12-24T14:05+05:30",
+"at": "2026-12-24T18:05+05:30",
 "cats": {
 "nii": 1.4807813393084535,
 "qib": 2.1363760689351547,
@@ -444,6 +447,7 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_HOTELPOLO.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_HOTELPOLO.zip",
+"sector": "Hotels & Resorts",
 "size": 418.0,
 "size_text": "Initial Public offering comprising of Fresh issue aggregating up to Rs. 2,500 million and offer for sale of up to 6,268,652 Equity shares (Including Anchor portion 46,79,102 Equity Shares)",
 "slug": "hotel-polo-towers",
@@ -533,11 +537,11 @@
 "krishna-buildspace": {
 "allot": "2026-12-28",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_KBUILD.zip",
-"at": "2026-12-24T16:05+05:30",
+"at": "2026-12-24T18:05+05:30",
 "cats": {
-"nii": 9.840962962962964,
+"nii": 10.031555555555556,
 "qib": 1.9044444444444444,
-"retail": 6.5728253968253965
+"retail": 7.647714285714286
 },
 "close": "2026-12-24",
 "face": 10.0,
@@ -577,14 +581,14 @@
 "split": {
 "big": [
 990000.0,
-7.937777777777778
+7.945222222222222
 ],
 "small": [
 495000.0,
-13.647333333333334
+14.204222222222223
 ]
 },
-"sub": 5.9393174603174606,
+"sub": 6.517603174603175,
 "symbol": "KBUILD"
 },
 "lalbaba-engineering": {
@@ -650,7 +654,7 @@
 },
 "maharaja-polyfab": {
 "allot": "2026-12-28",
-"at": "2026-12-24T16:05+05:30",
+"at": "2026-12-24T18:05+05:30",
 "close": "2026-12-24",
 "list": "2026-12-30",
 "lot": 1600,
@@ -660,7 +664,7 @@
 "size": 47.47,
 "slug": "maharaja-polyfab",
 "sme": true,
-"sub": 1.23
+"sub": 1.32
 },
 "mehta-hitech": {
 "allot": "2026-12-11",
@@ -875,7 +879,8 @@
 },
 "oswal-cables": {
 "allot": "2026-12-31",
-"at": "2026-12-24T14:05+05:30",
+"anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_OSWALCABLE.zip",
+"at": "2026-12-24T18:05+05:30",
 "close": "2026-12-30",
 "face": 5.0,
 "lead": [
@@ -891,7 +896,7 @@
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_OSWALCABLE.zip",
 "size": 435.0,
-"size_text": "Initial Public offer comprising of Fresh issue aggregating up to Rs. 3,000.00 million and Offer for Sale of up to 12,736,000 Equity shares",
+"size_text": "Initial Public offer comprising of Fresh issue aggregating up to Rs. 3,000.00 million and Offer for Sale of up to 12,736,000 Equity shares (Anchor Allocation portion of 1,23,11,365 Equity Shares)",
 "slug": "oswal-cables",
 "sme": false,
 "symbol": "OSWALCABLE"
@@ -929,11 +934,11 @@
 "sagar-defence-engineering": {
 "allot": "2026-12-28",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_SDE.zip",
-"at": "2026-12-24T16:05+05:30",
+"at": "2026-12-24T18:05+05:30",
 "cats": {
-"nii": 1.6820365107910755,
+"nii": 1.7274334502828035,
 "qib": 1.395779471867234,
-"retail": 2.53838941106002
+"retail": 2.8139240024352365
 },
 "close": "2026-12-24",
 "face": 2.0,
@@ -981,14 +986,14 @@
 "split": {
 "big": [
 36637096.0,
-1.3446483585926134
+1.3452079553466791
 ],
 "small": [
 18318547.0,
-2.3568128520236895
+2.491884481886036
 ]
 },
-"sub": 1.6802854039012531,
+"sub": 1.7420170461371955,
 "symbol": "SDE"
 },
 "shreyas-fabtech": {
@@ -1179,11 +1184,11 @@
 "supreet-chemicals": {
 "allot": "2026-12-28",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_SUPREET.zip",
-"at": "2026-12-24T16:05+05:30",
+"at": "2026-12-24T18:05+05:30",
 "cats": {
-"nii": 117.28808123615892,
+"nii": 118.5160873697855,
 "qib": 27.379693538636975,
-"retail": 15.931178371023384
+"retail": 18.938610489021478
 },
 "close": "2026-12-24",
 "face": 2.0,
@@ -1223,14 +1228,14 @@
 "split": {
 "big": [
 2985075.0,
-141.45476746815407
+141.45715936785507
 ],
 "small": [
 1492537.0,
-68.95469258048544
+72.63392800312488
 ]
 },
-"sub": 40.921518451584106,
+"sub": 42.68837874984034,
 "symbol": "SUPREET"
 },
 "svatantra-microfin": {
@@ -1327,7 +1332,7 @@
 "ujin-pharma": {
 "allot": "2026-12-22",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_UJINPHARMA.zip",
-"at": "2026-12-24T14:05+05:30",
+"at": "2026-12-24T18:05+05:30",
 "cats": {
 "nii": 16.353770481531377,
 "qib": 14.381583069645039,
@@ -1366,6 +1371,7 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_UJINPHARMA.zip",
 "registrar": "KFin Technologies Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_UJINPHARMA.zip",
+"sector": "Trading - Chemicals",
 "size": 293.02,
 "size_text": "Initial Public offer comprising Fresh Issue of up to 11,869,100 Equity Shares and Offer for Sale up to 7,282,300 Equity Shares (Anchor Allocation portion of 57,45,420 Equity Shares)",
 "slug": "ujin-pharma",
