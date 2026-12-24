@@ -1,7 +1,7 @@
 {
 "aditya-creative-ornaments": {
 "allot": "2026-12-14",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 0.0,
 "qib": 0.0
@@ -14,22 +14,16 @@
 "name": "Aditya Creative Ornaments",
 "open": "2026-12-09",
 "price": 106.0,
-"sealed": false,
 "sector": "Gems Jewellery And Watches",
 "size": 55.08,
 "slug": "aditya-creative-ornaments",
 "sme": true,
 "sub": 1.43,
-"symbol": "ACOL",
-"verdict": {
-"on": "2026-12-08",
-"text": "Strong Avoid",
-"why": ""
-}
+"symbol": "ACOL"
 },
 "alps-digital-devices": {
 "allot": "2026-12-18",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 0.0,
 "qib": 0.0
@@ -42,23 +36,17 @@
 "name": "Alps Digital Devices",
 "open": "2026-12-15",
 "price": 118.0,
-"sealed": false,
 "sector": "Trading & Distributors",
 "size": 56.75,
 "slug": "alps-digital-devices",
 "sme": true,
 "sub": 21.92,
-"symbol": "ADD",
-"verdict": {
-"on": "2026-12-16",
-"text": "Apply",
-"why": ""
-}
+"symbol": "ADD"
 },
 "anjali-labtech": {
 "allot": "2026-12-23",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_ANJALILAB.zip",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 121.03167635639672,
 "qib": 226.58234112,
@@ -96,7 +84,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_ANJALILAB.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_ANJALILAB.zip",
-"sealed": true,
 "size": 1100.0,
 "size_text": "Initial Public offering comprising of Fresh issue aggregating up to Rs. 9,250 million and offer for sale aggregating up to Rs. 1,750 million (Including Anchor reservation portion of 61,22,447 Equity Shares)",
 "slug": "anjali-labtech",
@@ -112,29 +99,26 @@
 ]
 },
 "sub": 103.27287047556557,
-"symbol": "ANJALILAB",
-"verdict": null
+"symbol": "ANJALILAB"
 },
 "apar-advertisers": {
 "allot": "2026-12-23",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-22",
 "list": "2026-12-28",
 "lot": 1600,
 "name": "Apar Advertisers",
 "open": "2026-12-18",
 "price": 75.0,
-"sealed": true,
 "size": 18.8,
 "slug": "apar-advertisers",
 "sme": true,
-"sub": 10.08,
-"verdict": null
+"sub": 10.08
 },
 "appl-containers": {
 "allot": "2026-12-22",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_APPLCONTNR.zip",
-"at": "2026-12-24T12:05+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 11.856480640854473,
 "qib": 12.431607476635515,
@@ -173,7 +157,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_APPLCONTNR.zip",
 "registrar": "Bigshare Services Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_APPLCONTNR.zip",
-"sealed": false,
 "size": 306.72,
 "size_text": "Initial Public Offer comprising of Fresh Issue aggregating up to 12,30,000 Equity Shares and Offer for sale upto 25,15,000 Equity shares (Including Anchor allocation portion of 11,23,500 Equity Shares)",
 "slug": "appl-containers",
@@ -189,17 +172,12 @@
 ]
 },
 "sub": 8.549296204463094,
-"symbol": "APPLCONTNR",
-"verdict": {
-"on": "2026-12-16",
-"text": "Apply",
-"why": ""
-}
+"symbol": "APPLCONTNR"
 },
 "atomberg-technologies": {
 "allot": "2026-12-16",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_ATOMBERG.zip",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 146.41192607205977,
 "qib": 143.61175026740244,
@@ -244,7 +222,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_ATOMBERG.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_ATOMBERG.zip",
-"sealed": false,
 "sector": "Household Appliances",
 "size": 1329.36,
 "size_text": "Initial Public offer comprising of Fresh issue aggregating up to Rs. 4,250 million and Offer for Sale of up to 7,12,25,656 Equity Shares (Including Eligible Employee Reservation portion aggregating up to Rs. 40 million and Anchor reservation portion of 4,69,61,517 Equity Shares)",
@@ -261,17 +238,12 @@
 ]
 },
 "sub": 132.55317252938147,
-"symbol": "ATOMBERG",
-"verdict": {
-"on": "2026-12-11",
-"text": "Strong Apply",
-"why": ""
-}
+"symbol": "ATOMBERG"
 },
 "carlsberg-india": {
 "allot": "2026-12-22",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_CARLINDIA.zip",
-"at": "2026-12-24T12:05+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 46.576281467463055,
 "qib": 177.99993195931654,
@@ -311,7 +283,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_CARLINDIA.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_CARLINDIA.zip",
-"sealed": false,
 "size": 3672.8,
 "size_text": "Initial Public offer comprising of Offer for Sale of up to 86,418,887 Equity Shares (including Anchor reservation portion of 2,59,25,665 Equity Shares)",
 "slug": "carlsberg-india",
@@ -327,16 +298,11 @@
 ]
 },
 "sub": 64.75948247557388,
-"symbol": "CARLINDIA",
-"verdict": {
-"on": "2026-12-16",
-"text": "Strong Apply",
-"why": ""
-}
+"symbol": "CARLINDIA"
 },
 "conceptia-technologies": {
 "allot": "2026-12-31",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-30",
 "list": "2027-01-04",
 "lot": 1600,
@@ -344,16 +310,14 @@
 "name": "Conceptia Technologies",
 "open": "2026-12-28",
 "price": 81.0,
-"sealed": false,
 "size": 21.07,
 "slug": "conceptia-technologies",
 "sme": true,
-"symbol": "CONCEPTIA",
-"verdict": null
+"symbol": "CONCEPTIA"
 },
 "dasra-healthcare": {
 "allot": "2026-12-18",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 0.0,
 "qib": 0.0
@@ -366,38 +330,30 @@
 "name": "Dasra Healthcare",
 "open": "2026-12-15",
 "price": 194.0,
-"sealed": false,
 "sector": "Hospital",
 "size": 72.75,
 "slug": "dasra-healthcare",
 "sme": true,
 "sub": 2.12,
-"symbol": "DASRA",
-"verdict": {
-"on": "2026-12-16",
-"text": "Avoid",
-"why": ""
-}
+"symbol": "DASRA"
 },
 "ecofuel-systems-india": {
 "allot": "2026-12-24",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-23",
 "list": "2026-12-29",
 "lot": 1200,
 "name": "Ecofuel Systems India",
 "open": "2026-12-21",
 "price": 108.0,
-"sealed": true,
 "size": 64.83,
 "slug": "ecofuel-systems-india",
 "sme": true,
-"sub": 3.89,
-"verdict": null
+"sub": 3.89
 },
 "govindah-nutrition": {
 "allot": "2026-12-16",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-15",
 "list": "2026-12-18",
 "listed_pct": -20.0,
@@ -405,20 +361,14 @@
 "name": "Govindah Nutrition",
 "open": "2026-12-11",
 "price": 178.0,
-"sealed": false,
 "size": 72.08,
 "slug": "govindah-nutrition",
 "sme": true,
-"sub": 2.18,
-"verdict": {
-"on": "2026-12-16",
-"text": "Strong Avoid",
-"why": ""
-}
+"sub": 2.18
 },
 "gujarat-victory-forging": {
 "allot": "2026-12-10",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-09",
 "list": "2026-12-14",
 "listed_pct": 0.0,
@@ -426,20 +376,14 @@
 "name": "Gujarat Victory Forging",
 "open": "2026-12-07",
 "price": 152.0,
-"sealed": false,
 "size": 281.2,
 "slug": "gujarat-victory-forging",
 "sme": false,
-"sub": 2.98,
-"verdict": {
-"on": "2026-12-08",
-"text": "Strong Apply",
-"why": ""
-}
+"sub": 2.98
 },
 "harit-industries": {
 "allot": "2026-12-22",
-"at": "2026-12-24T12:05+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 0.0,
 "qib": 0.0
@@ -452,22 +396,16 @@
 "name": "Harit Industries",
 "open": "2026-12-17",
 "price": 120.0,
-"sealed": false,
 "size": 70.0,
 "slug": "harit-industries",
 "sme": true,
 "sub": 4.39,
-"symbol": "HARITIND",
-"verdict": {
-"on": "2026-12-16",
-"text": "Avoid",
-"why": ""
-}
+"symbol": "HARITIND"
 },
 "hotel-polo-towers": {
 "allot": "2026-12-22",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_HOTELPOLO.zip",
-"at": "2026-12-24T12:05+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 1.4807813393084535,
 "qib": 2.1363760689351547,
@@ -506,7 +444,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_HOTELPOLO.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_HOTELPOLO.zip",
-"sealed": false,
 "size": 418.0,
 "size_text": "Initial Public offering comprising of Fresh issue aggregating up to Rs. 2,500 million and offer for sale of up to 6,268,652 Equity shares (Including Anchor portion 46,79,102 Equity Shares)",
 "slug": "hotel-polo-towers",
@@ -522,17 +459,12 @@
 ]
 },
 "sub": 1.0942580714102323,
-"symbol": "HOTELPOLO",
-"verdict": {
-"on": "2026-12-16",
-"text": "Avoid",
-"why": ""
-}
+"symbol": "HOTELPOLO"
 },
 "incred-holdings": {
 "allot": "2026-12-14",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_INCRDFIN.zip",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 1.7700174478941144,
 "qib": 13.049872286144453,
@@ -580,7 +512,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_INCRDFIN.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_INCRDFIN.zip",
-"sealed": false,
 "sector": "Holding Company",
 "size": 1494.05,
 "size_text": "Initial Public offer comprising of Fresh issue aggregating up to Rs. 7,500 million and Offer for Sale of up to 57,234,563 Equity Shares (Including Eligible Employee Reservation portion aggregating up to Rs. 100 million and Anchor Investor Portion of 3,42,47,291 Equity Shares)",
@@ -597,21 +528,16 @@
 ]
 },
 "sub": 4.405024363673657,
-"symbol": "INCRDFIN",
-"verdict": {
-"on": "2026-12-08",
-"text": "Strong Avoid",
-"why": ""
-}
+"symbol": "INCRDFIN"
 },
 "krishna-buildspace": {
 "allot": "2026-12-28",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_KBUILD.zip",
-"at": "2026-12-24T12:05+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
-"nii": 1.6265925925925926,
-"qib": 1.0046666666666666,
-"retail": 2.600349206349206
+"nii": 3.5462962962962963,
+"qib": 1.0054444444444444,
+"retail": 4.008571428571429
 },
 "close": "2026-12-24",
 "face": 10.0,
@@ -644,7 +570,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_KBUILD.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_KBUILD.zip",
-"sealed": true,
 "size": 134.64,
 "size_text": "Initial Public Offer comprising of Fresh Issue of up to 90,00,000 Equity Shares and offer for sale of up to 9,00,000 Equity Shares (including Anchor Allocation portion of 29,70,000 Equity Shares)",
 "slug": "krishna-buildspace",
@@ -652,21 +577,20 @@
 "split": {
 "big": [
 990000.0,
-1.1955555555555555
+2.501777777777778
 ],
 "small": [
 495000.0,
-2.4886666666666666
+5.6353333333333335
 ]
 },
-"sub": 1.9357777777777778,
-"symbol": "KBUILD",
-"verdict": null
+"sub": 3.0514761904761905,
+"symbol": "KBUILD"
 },
 "lalbaba-engineering": {
 "allot": "2026-12-15",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_LALBABA.zip",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 67.07743123061013,
 "qib": 141.11189199094437,
@@ -706,7 +630,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_LALBABA.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_LALBABA.zip",
-"sealed": false,
 "sector": "Other Industrial Products",
 "size": 967.0,
 "size_text": "Initial Public Offering comprising of Fresh Issue aggregating up to Rs. 6,800 million and Offer for Sale aggregating upto Rs. 2,870 million. (Including Anchor allocation portion of 68,74,405 Equity Shares)",
@@ -723,33 +646,26 @@
 ]
 },
 "sub": 62.71250137834228,
-"symbol": "LALBABA",
-"verdict": {
-"on": "2026-12-08",
-"text": "Apply",
-"why": ""
-}
+"symbol": "LALBABA"
 },
 "maharaja-polyfab": {
 "allot": "2026-12-28",
-"at": "2026-12-24T12:05+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-24",
 "list": "2026-12-30",
 "lot": 1600,
 "name": "Maharaja Polyfab",
 "open": "2026-12-22",
 "price": 84.0,
-"sealed": true,
 "size": 47.47,
 "slug": "maharaja-polyfab",
 "sme": true,
-"sub": 1.05,
-"verdict": null
+"sub": 1.11
 },
 "mehta-hitech": {
 "allot": "2026-12-11",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_MEHTAHITEC.zip",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 227.89509241555132,
 "qib": 65.13828871892926,
@@ -792,7 +708,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_MEHTAHITEC.zip",
 "registrar": "KFIN Technologies Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_MEHTAHITEC.zip",
-"sealed": false,
 "sector": "Industrial Products",
 "size": 153.24,
 "size_text": "Initial Public Offer comprising of Fresh Issue of upto 6,396,000 Equity Shares (Including Eligible Employee Reservation portion of up to 1,20,000 Equity Shares and Anchor allocation portion of 18,82,800 Equity Shares)",
@@ -809,16 +724,11 @@
 ]
 },
 "sub": 82.93499069396437,
-"symbol": "MEHTAHITEC",
-"verdict": {
-"on": "2026-12-10",
-"text": "Strong Apply",
-"why": ""
-}
+"symbol": "MEHTAHITEC"
 },
 "meta-tech-ventures": {
 "allot": "2026-12-18",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-17",
 "list": "2026-12-22",
 "listed_pct": -20.0,
@@ -826,21 +736,15 @@
 "name": "Meta Tech Ventures",
 "open": "2026-12-15",
 "price": 77.0,
-"sealed": false,
 "size": 16.18,
 "slug": "meta-tech-ventures",
 "sme": true,
-"sub": 64.52,
-"verdict": {
-"on": "2026-12-16",
-"text": "Apply for listing gain, medium-risk takers only",
-"why": ""
-}
+"sub": 64.52
 },
 "milestone-gears": {
 "allot": "2026-12-11",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_MILEGEARS.zip",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 0.2933729835431527,
 "qib": 2.7234752678212515,
@@ -880,7 +784,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_MILEGEARS.zip",
 "registrar": "KFin Technologies Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_MILEGEARS.zip",
-"sealed": false,
 "sector": "Auto Components & Equipments",
 "size": 975.0,
 "size_text": "Initial Public Offer comprising of Fresh issue aggregating up to Rs. 8000 million and Offer for Sale aggregating up to Rs. 1750 million (including Anchor Allocation portion of 1,31,75,673 Equity Shares)",
@@ -897,16 +800,11 @@
 ]
 },
 "sub": 1.0066663329826353,
-"symbol": "MILEGEARS",
-"verdict": {
-"on": "2026-12-08",
-"text": "Avoid",
-"why": ""
-}
+"symbol": "MILEGEARS"
 },
 "mother-agri-food": {
 "allot": "2026-12-11",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-10",
 "list": "2026-12-15",
 "listed_pct": 7.1,
@@ -914,21 +812,15 @@
 "name": "Mother Agri Food",
 "open": "2026-12-08",
 "price": 42.0,
-"sealed": false,
 "size": 26.57,
 "slug": "mother-agri-food",
 "sme": true,
-"sub": 3.79,
-"verdict": {
-"on": "2026-12-08",
-"text": "Avoid (only extreme-risk takers may apply for listing gain)",
-"why": ""
-}
+"sub": 3.79
 },
 "ndr-invit-trust-invit": {
 "allot": "2026-12-28",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_NDRINVIT.zip",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 0.81,
 "qib": 1.69
@@ -959,35 +851,31 @@
 "price": 145.0,
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_NDRINVIT.zip",
 "registrar": "MUFG Intime India Private Limited",
-"sealed": false,
 "sector": "Diversified Commercial Services",
 "size": 750.0,
 "size_text": "Initial Public offer comprising of Fresh issue aggregating up to Rs. 4,500 million and an Offer for sale of up to Rs. 3,000 million (including Anchor allocation portion of 2,32,75,734 units)",
 "slug": "ndr-invit-trust-invit",
 "sme": false,
 "sub": 1.29,
-"symbol": "NDRINVIT",
-"verdict": null
+"symbol": "NDRINVIT"
 },
 "neptune-holidays": {
 "allot": "2026-12-24",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-23",
 "list": "2026-12-29",
 "lot": 1600,
 "name": "Neptune Holidays",
 "open": "2026-12-21",
 "price": 72.0,
-"sealed": true,
 "size": 33.18,
 "slug": "neptune-holidays",
 "sme": true,
-"sub": 1.12,
-"verdict": null
+"sub": 1.12
 },
 "oswal-cables": {
 "allot": "2026-12-31",
-"at": "2026-12-23T19:24+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-30",
 "face": 5.0,
 "lead": [
@@ -1002,17 +890,15 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_OSWALCABLE.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_OSWALCABLE.zip",
-"sealed": false,
 "size": 435.0,
 "size_text": "Initial Public offer comprising of Fresh issue aggregating up to Rs. 3,000.00 million and Offer for Sale of up to 12,736,000 Equity shares",
 "slug": "oswal-cables",
 "sme": false,
-"symbol": "OSWALCABLE",
-"verdict": null
+"symbol": "OSWALCABLE"
 },
 "oyo": {
 "allot": "2026-12-16",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-15",
 "list": "2026-12-18",
 "listed_pct": 3.8,
@@ -1020,20 +906,14 @@
 "name": "OYO",
 "open": "2026-12-11",
 "price": 13.0,
-"sealed": false,
 "size": 3350.0,
 "slug": "oyo",
 "sme": false,
-"sub": 1.89,
-"verdict": {
-"on": "2026-12-08",
-"text": "Strong Apply",
-"why": ""
-}
+"sub": 1.89
 },
 "paptech-corp": {
 "allot": "2026-12-18",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-17",
 "list": "2026-12-22",
 "listed_pct": 0.1,
@@ -1041,25 +921,19 @@
 "name": "Paptech Corp",
 "open": "2026-12-15",
 "price": 100.0,
-"sealed": false,
 "size": 39.96,
 "slug": "paptech-corp",
 "sme": true,
-"sub": 1.14,
-"verdict": {
-"on": "2026-12-16",
-"text": "Avoid (only extreme-risk takers may apply for listing gain)",
-"why": ""
-}
+"sub": 1.14
 },
 "sagar-defence-engineering": {
 "allot": "2026-12-28",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_SDE.zip",
-"at": "2026-12-24T12:05+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
-"nii": 0.5183258068693691,
-"qib": 0.039692285525005984,
-"retail": 1.45202415748301
+"nii": 0.7996554239207064,
+"qib": 1.2773480514506625,
+"retail": 1.8486070470379816
 },
 "close": "2026-12-24",
 "face": 2.0,
@@ -1100,7 +974,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_SDE.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_SDE.zip",
-"sealed": true,
 "size": 3409.29,
 "size_text": "Initial Public offering comprising of Fresh issue aggregating up to Rs. 12,000 million and Offer for sale aggregating up to Rs. 22,095 million (Including Eligible Employee Reservation portion aggregating up to Rs. 22.50 million and Anchor reservation portion of 153,905,452 Equity Shares)",
 "slug": "sagar-defence-engineering",
@@ -1108,20 +981,19 @@
 "split": {
 "big": [
 36637096.0,
-0.4163775698816304
+0.6507901445027193
 ],
 "small": [
 18318547.0,
-0.7222222919754498
+1.0973859990096375
 ]
 },
-"sub": 0.4249735740253249,
-"symbol": "SDE",
-"verdict": null
+"sub": 1.2536797510372661,
+"symbol": "SDE"
 },
 "shreyas-fabtech": {
 "allot": "2026-12-10",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 0.0,
 "qib": 0.0
@@ -1134,22 +1006,16 @@
 "name": "Shreyas Fabtech",
 "open": "2026-12-07",
 "price": 70.0,
-"sealed": false,
 "sector": "Iron & Steel Products",
 "size": 40.4,
 "slug": "shreyas-fabtech",
 "sme": true,
 "sub": 7.69,
-"symbol": "SFABTECH",
-"verdict": {
-"on": "2026-12-08",
-"text": "Apply for listing gain, medium-risk takers only",
-"why": ""
-}
+"symbol": "SFABTECH"
 },
 "shriram-food-industry": {
 "allot": "2026-12-31",
-"at": "2026-12-23T19:24+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-30",
 "face": 10.0,
 "lead": [
@@ -1164,18 +1030,16 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_SFIL.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_SFIL.zip",
-"sealed": false,
 "size": 150.43,
 "size_text": "Initial Public offer comprising of Fresh issue up to 2,12,00,000 Equity Shares and Offer for Sale upto 52,00,000 Equity Shares (Including Employee Reservation upto 1,00,000 Equity Shares)",
 "slug": "shriram-food-industry",
 "sme": false,
-"symbol": "SFIL",
-"verdict": null
+"symbol": "SFIL"
 },
 "sillverton-industries": {
 "allot": "2026-12-21",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_SILLVERTON.zip",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 16.18174170736049,
 "qib": 3.2264350138874973,
@@ -1213,7 +1077,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_SILLVERTON.zip",
 "registrar": "Bigshare Services Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_SILLVERTON.zip",
-"sealed": false,
 "sector": "Paper & Paper Products",
 "size": 425.0,
 "size_text": "Initial Public offer comprising of Fresh issue aggregating up to Rs. 2,558 million and Offer for Sale of up to 23,500,000 Equity shares (Including Anchor reservation portion of 1,77,08,332 equity shares)",
@@ -1230,33 +1093,26 @@
 ]
 },
 "sub": 7.477570810633623,
-"symbol": "SILLVERTON",
-"verdict": null
+"symbol": "SILLVERTON"
 },
 "sobo-films-holdings": {
 "allot": "2026-12-14",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-11",
 "list": "2026-12-16",
 "lot": 1600,
 "name": "Sobo Films Holdings",
 "open": "2026-12-09",
 "price": 81.0,
-"sealed": false,
 "size": 27.8,
 "slug": "sobo-films-holdings",
 "sme": true,
-"sub": 1.44,
-"verdict": {
-"on": "2026-12-08",
-"text": "Avoid",
-"why": ""
-}
+"sub": 1.44
 },
 "social-worth-technologies": {
 "allot": "2026-12-15",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_FIBE.zip",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 2.092833018137036,
 "qib": 7.369535961959421,
@@ -1302,7 +1158,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_FIBE.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_FIBE.zip",
-"sealed": false,
 "sector": "Other Financial Services",
 "size": 1418.39,
 "size_text": "Initial Public Offer comprising of Fresh Issue aggregating upto Rs. 7,500 million and Offer for Sale up to 3,73,40,400 Equity Shares (Including Eligible Employee Reservation portion aggregating up to Rs 40.00 million and Anchor Allocation portion of 2,37,04,912 Equity Shares)",
@@ -1319,21 +1174,16 @@
 ]
 },
 "sub": 2.793782484142089,
-"symbol": "FIBE",
-"verdict": {
-"on": "2026-12-13",
-"text": "Strong Apply",
-"why": ""
-}
+"symbol": "FIBE"
 },
 "supreet-chemicals": {
 "allot": "2026-12-28",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_SUPREET.zip",
-"at": "2026-12-24T12:05+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
-"nii": 16.288135282824864,
-"qib": 1.9289443194801337,
-"retail": 4.991010514979189
+"nii": 42.37738553496819,
+"qib": 3.4238291205127376,
+"retail": 8.679742130419893
 },
 "close": "2026-12-24",
 "face": 2.0,
@@ -1366,7 +1216,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_SUPREET.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_SUPREET.zip",
-"sealed": true,
 "size": 400.0,
 "size_text": "Initial Public Offering comprising of Fresh Issue aggregating up to Rs. 4,000 million. (Including Anchor Allocation portion of 84,50,703 Equity Shares)",
 "slug": "supreet-chemicals",
@@ -1374,21 +1223,20 @@
 "split": {
 "big": [
 2985075.0,
-17.979241727594783
+48.5869400266325
 ],
 "small": [
 1492537.0,
-12.905921260243465
+29.9582723912372
 ]
 },
-"sub": 6.53694693356084,
-"symbol": "SUPREET",
-"verdict": null
+"sub": 14.398976278315695,
+"symbol": "SUPREET"
 },
 "svatantra-microfin": {
 "allot": "2026-12-21",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_SVATANTRA.zip",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 1.592754279154883,
 "qib": 5.063644895162222,
@@ -1435,7 +1283,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_SVATANTRA.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_SVATANTRA.zip",
-"sealed": false,
 "sector": "Microfinance Institutions",
 "size": 2115.0,
 "size_text": "Initial Public Offer comprising of Fresh Issue aggregating up to Rs. 13,650 million and Offer for sale up to Rs. 7,500 million (Including Eligible Employee Reservation portion aggregating up to Rs 121.00 million and Anchor Allocation portion of 57,351,817 Equity Shares) ",
@@ -1452,16 +1299,11 @@
 ]
 },
 "sub": 2.313385602704803,
-"symbol": "SVATANTRA",
-"verdict": {
-"on": "2026-12-16",
-"text": "Apply",
-"why": ""
-}
+"symbol": "SVATANTRA"
 },
 "transline-technologies": {
 "allot": "2026-12-31",
-"at": "2026-12-23T19:24+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-30",
 "face": 2.0,
 "lead": [
@@ -1476,18 +1318,16 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_TRANSLINE.zip",
 "registrar": "Bigshare Services Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_TRANSLINE.zip",
-"sealed": false,
 "size": 429.07,
 "size_text": "Initial Public Offering comprising of Offer of sale up to 16,191,500 Equity Shares.",
 "slug": "transline-technologies",
 "sme": false,
-"symbol": "TRANSLINE",
-"verdict": null
+"symbol": "TRANSLINE"
 },
 "ujin-pharma": {
 "allot": "2026-12-22",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_UJINPHARMA.zip",
-"at": "2026-12-24T12:05+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 16.353770481531377,
 "qib": 14.381583069645039,
@@ -1526,7 +1366,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_UJINPHARMA.zip",
 "registrar": "KFin Technologies Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_UJINPHARMA.zip",
-"sealed": false,
 "size": 293.02,
 "size_text": "Initial Public offer comprising Fresh Issue of up to 11,869,100 Equity Shares and Offer for Sale up to 7,282,300 Equity Shares (Anchor Allocation portion of 57,45,420 Equity Shares)",
 "slug": "ujin-pharma",
@@ -1542,32 +1381,25 @@
 ]
 },
 "sub": 9.691791275236872,
-"symbol": "UJINPHARMA",
-"verdict": {
-"on": "2026-12-16",
-"text": "Avoid (only extreme-risk takers may apply for listing gain and long term)",
-"why": ""
-}
+"symbol": "UJINPHARMA"
 },
 "utazzo-services": {
 "allot": "2026-12-31",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "close": "2026-12-30",
 "list": "2027-01-04",
 "lot": 2000,
 "name": "Utazzo Services",
 "open": "2026-12-28",
 "price": 63.0,
-"sealed": false,
 "size": 17.49,
 "slug": "utazzo-services",
-"sme": true,
-"verdict": null
+"sme": true
 },
 "veritas-finance": {
 "allot": "2026-12-14",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_VERITASFIN.zip",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 0.530529355006619,
 "qib": 3.0655201280429503,
@@ -1608,7 +1440,6 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_VERITASFIN.zip",
 "registrar": "KFin Technologies Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_VERITASFIN.zip",
-"sealed": false,
 "sector": "Non Banking Financial Company (NBFC)",
 "size": 1183.57,
 "size_text": "Initial Public offer comprising of Fresh issue aggregating up to Rs. 9,000 million and Offer for Sale of up to 8,078,966 Equity Shares (Including Anchor Allocation portion of 1,01,15,997 Equity Shares)",
@@ -1625,16 +1456,11 @@
 ]
 },
 "sub": 1.0612965536201604,
-"symbol": "VERITASFIN",
-"verdict": {
-"on": "2026-12-08",
-"text": "Avoid",
-"why": ""
-}
+"symbol": "VERITASFIN"
 },
 "yogiraj-powertech": {
 "allot": "2026-12-10",
-"at": "2026-12-23T17:22+05:30",
+"at": "2026-12-24T14:05+05:30",
 "cats": {
 "nii": 0.0,
 "qib": 0.0
@@ -1647,17 +1473,11 @@
 "name": "Yogiraj Powertech",
 "open": "2026-12-07",
 "price": 81.0,
-"sealed": false,
 "sector": "Civil Construction",
 "size": 52.73,
 "slug": "yogiraj-powertech",
 "sme": true,
 "sub": 1.75,
-"symbol": "YOGIRAJ",
-"verdict": {
-"on": "2026-12-08",
-"text": "Avoid",
-"why": ""
-}
+"symbol": "YOGIRAJ"
 }
 }

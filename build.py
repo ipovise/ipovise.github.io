@@ -16,20 +16,20 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 SRC = "https://raw.githubusercontent.com/marketmiint/marketmiint.github.io/ipo/ipo.json"
 SITE = "https://ipovise.in"
+BANNED = ("verdict", "sealed")          # the site shows no opinion on any IPO, whatever the data carries
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 HOME = (ROOT / "index.html").read_text()
 FOOTER = re.search(r'<footer class="site">.*?</footer>', HOME).group(0)
-INFO = ("about", "how-to-apply", "disclaimer", "privacy", "terms", "refunds", "contact")
+INFO = ("about", "how-to-apply", "disclaimer", "privacy", "terms", "contact")
 
 EXTRA = """
 h1{margin-top:20px}.tags{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.tags b{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid #444;color:#fff}.tags b.live{color:#3ddc84;border-color:#3ddc84}
 html{scroll-behavior:smooth}.c{scroll-margin-top:12px;padding:18px}.c h2{color:var(--ink)}
 .kv{display:block}.kv dt,.kv dd{margin:0;padding:0;border:0}.kv>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.kv dt{color:var(--mute);min-width:0}.kv dt small{display:block;font-size:12px}.kv dd{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}.kv dd small{display:block;font-weight:400;color:var(--mute);font-size:12px}
-.v{border:1.5px dashed var(--count);display:flex;flex-direction:column;gap:10px;align-items:flex-start}.v .seal{font-size:19px;padding:10px 16px}.v .why{font-size:15px;max-width:none}
 .tl{list-style:none;display:grid;grid-template-columns:repeat(4,1fr)}.tl li{border-top:4px solid #333;padding:10px 4px 0 0;min-width:0}.tl li.done{border-color:#3ddc84}.tl span,.tl small{display:block;color:#a0a2a8;font-size:12px}.tl b{font:600 16px var(--mono)}
 .bars>div{display:grid;grid-template-columns:1fr 64px;gap:2px 10px;margin-bottom:12px}.bars span{grid-column:1/-1;font-size:13px;color:var(--mute)}.bars i{position:relative;height:12px;align-self:center;background:var(--soft);border-radius:6px}.bars u{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:6px}.bars em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.bars b{font:600 14px var(--mono);text-align:right}.bars .sm{padding-left:16px;opacity:.75}
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}.strip div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}.strip span{display:block;font-size:12px;color:var(--mute)}.strip b{font:600 19px var(--mono)}
-.two{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}.two>div{display:grid;gap:14px;min-width:0}.side{position:sticky;top:14px}@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
+.one{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .now{background:#141517;color:#fff;border-radius:18px;padding:24px;margin-top:18px}.now h1{margin:0 0 4px}.now .big1{font:600 34px/1.2 var(--mono);color:#3ddc84}.now .tl{margin-top:20px}.now .dash{color:#a0a2a8}
 :root[data-theme=dark] .now{background:#1d1f23}
 .co{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.co>div{min-width:0}.co a{color:inherit;opacity:.85;font-size:14px;overflow-wrap:anywhere}.co .logo{background:#fff;color:#111;border-radius:12px;width:96px;height:56px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;padding:6px}.co .logo img{max-width:100%;max-height:100%}.co .logo.dark{background:#2a2f45;color:#fff;width:120px}
@@ -241,25 +241,6 @@ def bars(r):
         for c, lab, v in rows) + "</div>")
 
 
-def colour(t):
-    return ("var(--bad)" if re.match(r"(strong )?avoid", t, re.I) else "var(--warn)" if re.search("risk", t, re.I)
-            else "var(--strong)" if re.match("strong", t, re.I) else "var(--good)")
-
-
-def verdict(r, join):
-    lock = re.search(r"const LOCK='(<svg.*?</svg>)'", HOME).group(1)
-    if r.get("sealed"):
-        return (f'<span class="seal">{lock}Verdict sealed</span><p class="stamp">Opens to everyone once the shares list</p>'
-                f'<a class="unlock" href="{join}" target="_blank" rel="noopener">{lock}Unlock from ₹499 a month</a>')
-    v = r.get("verdict")
-    if not v:
-        return "<p>No verdict for this IPO yet.</p>"
-    m = re.match(r"((?:strong )?(?:apply|avoid))\b[\s,:-]*(.*)$", v["text"], re.I)
-    head, rest = (m.group(1), m.group(2).strip("()")) if m else (v["text"], "")
-    notes = "".join(f'<span class="why">{esc(t[0].upper() + t[1:])}</span>' for t in (rest, v.get("why")) if t)
-    return f'<span class="vd" style="--c:{colour(v["text"])}">{esc(head)}</span>{notes}<p class="stamp">Posted {day(v["on"])}</p>'
-
-
 def others(r, kept):
     """Links to the six IPOs that opened around the same time, so that every IPO page is linked from others"""
     order = sorted(kept.values(), key=lambda x: (x["open"], x["slug"]))
@@ -402,7 +383,7 @@ def page(r, co, chrome):
 <p class="intro">{" ".join(facts)}</p>
 <nav class="toc" aria-label="Jump to">{"".join(toc)}</nav>
 <div class="strip">{"".join(f"<div><span>{k}</span><b>{v}</b></div>" for k, v in strip)}</div>
-<div class="two"><div>{money_box}{"".join(sections)}</div><aside class="side"><section class="c v"><h2>My verdict</h2>{verdict(r, chrome['join'])}</section></aside></div>
+<div class="one">{money_box}{"".join(sections)}</div>
 {chrome["more"](r)}
 <p class="stamp asof">Figures come from the stock exchange unless a note says otherwise. Check the prospectus before applying.</p>
 </main>{FOOTER}<script src="/ipo/page.js?v={chrome['v']}"></script></body></html>
@@ -427,16 +408,16 @@ def main():
         old = kept.get(s)
         if old and abs((dt.date.fromisoformat(r["open"]) - dt.date.fromisoformat(old["open"])).days) > 60:
             s, old = f"{s}-{r['open'][:7]}", kept.get(f"{s}-{r['open'][:7]}")     # a later issue of the same company
-        row = {**{k: v for k, v in (old or {}).items() if v is not None and k not in ("verdict", "sealed")}, **{k: v for k, v in r.items() if v is not None or k in ("verdict",)}}
-        row["sealed"], row["slug"] = bool(r.get("sealed")), s
+        row = {**{k: v for k, v in (old or {}).items() if v is not None and k not in BANNED}, **{k: v for k, v in r.items() if v is not None and k not in BANNED}}
+        row["slug"] = s
         same = old and {k: v for k, v in old.items() if k != "at"} == {k: v for k, v in row.items() if k != "at"}
         row["at"] = old["at"] if same else feed["updated"]
         kept[s] = row
         links[re.sub(r"[^a-z0-9]+", "-", f"{r['name']}-{r['open']}".lower())] = s
+    kept = {s: {k: v for k, v in r.items() if k not in BANNED} for s, r in kept.items()}
     companies = json.loads((ROOT / "companies.json").read_text())
     css = HOME[HOME.index("<style>") + 7:HOME.index("</style>")] + EXTRA
     chrome = {"logo": re.search(r"LOGO='(<svg.*?</svg>)'", HOME, re.S).group(1),
-              "join": re.search(r"const JOIN='(https://[^']+)'", HOME).group(1),
               "more": lambda r: others(r, kept),
               "v": format(sum((i + 1) * ord(ch) for i, ch in enumerate(css + JS)) % 16 ** 8, "x")}
     (out / "page.css").write_text(css)

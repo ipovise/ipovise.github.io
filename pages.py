@@ -3,8 +3,7 @@ import re
 
 import build
 
-UPDATED = "23 December 2026"
-BOT = "https://t.me/MarketMintJoinBot?start=ipo"
+UPDATED = "24 December 2026"
 HELP = "https://t.me/marketmiint?direct"
 
 
@@ -17,8 +16,8 @@ PAGES = {
     "about": ("About ipovise", "What this site is and where its figures come from", [
         ("One list of IPOs", "ipovise shows mainboard and SME IPOs in India: when they open and close, the price, the lot size, how much they are asked for, allotment and listing."),
         ("Where the figures come from", "Dates, price, lot size, quota and subscription come from the stock exchange. They are refreshed about every two hours from 6 AM to 10 PM India time. Company details the exchange does not publish are added by hand."),
-        ("The verdict", "Some IPOs carry a verdict such as Apply or Avoid. It is a personal opinion. It is sealed for non-members until the shares list, then shown to everyone."),
-        ("Right or wrong", "Verdicts on listed IPOs stay in view beside the price change at listing, including the ones that turned out wrong."),
+        ("Free to use", "Everything on ipovise is free to read. There is no sign-up and no paid section."),
+        ("No recommendations", "ipovise does not tell you to apply for or avoid any IPO. It puts the figures in one place so you can decide."),
     ]),
     "how-to-apply": ("How to apply for an IPO", "From application to listing, in five steps", [
         ("What you need", "A PAN, a demat account with a broker, and a bank account with UPI in your own name."),
@@ -28,7 +27,7 @@ PAGES = {
         ("Listing day", "Allotted shares reach your demat account before listing. You can sell or keep them once trading starts."),
     ]),
     "disclaimer": ("Disclaimer", "Read this before you apply for any IPO", [
-        ("We are not SEBI registered", "ipovise is not registered with SEBI as a research analyst or investment adviser. A verdict on this site or in its channel is a personal opinion, not advice to buy or sell."),
+        ("We are not SEBI registered", "ipovise is not registered with SEBI as a research analyst or investment adviser. Nothing on this site is a recommendation or advice to buy, sell or apply."),
         ("You can lose money", "Shares can list below the issue price. Demand figures and past listing results do not tell you what the next IPO will do."),
         ("Check the figures", "Figures can change, arrive late or be wrong. Read the prospectus before you apply."),
         ("Your decision", "You decide whether to apply. ipovise is not responsible for a loss that follows from using this site."),
@@ -38,27 +37,16 @@ PAGES = {
         ("No sign-up on this site", "The website has no account, no form, no advertising and no visitor tracking, and it sets no cookies."),
         ("Saved on your device", "Your light or dark choice and your list filters are kept in your own browser. Clearing the browser's site data removes them."),
         ("Other services", "The site is hosted on GitHub Pages, its data file is read from GitHub and its fonts from Google Fonts. Some company logos load from other websites. These services can see your IP address and browser type."),
-        ("If you buy a plan", "Payment is handled in Telegram. Our bot keeps your Telegram ID, name and username, the plan, its dates and the payment proof you send. It is used to give and end access and to answer you."),
-        ("Removing your data", f"To have your bot records removed, {a(HELP, 'message us on Telegram')}. We do not sell your data."),
+        ("If you message us", f"Messages you send us on Telegram are used only to answer you. To have them removed, {a(HELP, 'ask us on Telegram')}. We do not sell your data."),
     ]),
     "terms": ("Terms of use", "By using ipovise you agree to these", [
-        ("Using the site", "The site is free to read for your own use. Do not copy it in bulk or publish its verdicts as your own."),
-        ("The paid plan", f"A plan opens the verdicts in our private Telegram channel before an IPO closes. It costs ₹499 for 1 month, ₹1,299 for 3 months or ₹3,999 for 12 months, and is bought through {a(BOT, 'our Telegram bot')}."),
-        ("Payment and access", "You pay by UPI and send the proof to the bot. Access starts once the payment is checked by hand, so it may not be instant."),
-        ("Renewal", "Nothing is charged automatically. The bot reminds you before a plan ends, and access stops on the end date unless you renew."),
-        ("Sharing", "A plan is for one person. Do not forward or repost paid verdicts. Access can be removed for doing so."),
-        ("Changes", "Prices, features and these terms can change. A change does not alter a plan you have already paid for."),
-        ("Also read", f"The {a('/disclaimer/', 'disclaimer')} and the {a('/refunds/', 'refund policy')} are part of these terms."),
-    ]),
-    "refunds": ("Refund policy", "For the paid Telegram plan", [
-        ("No refund after access", "Once you have been given access to the channel, the fee is not refunded, including when you leave early or a verdict turns out wrong."),
-        ("Paid twice", "If you paid twice for the same plan, the extra payment is returned."),
-        ("Paid but no access", "If we received your money and cannot give you access, it is returned."),
-        ("How to ask", f"{a(HELP, 'Message us on Telegram')} with the order code and the UPI reference number."),
+        ("Using the site", "The site is free to read for your own use. Do not copy it in bulk."),
+        ("No advice", "The site gives figures and company facts. It does not recommend any IPO."),
+        ("Changes", "Features and these terms can change."),
+        ("Also read", f"The {a('/disclaimer/', 'disclaimer')} is part of these terms."),
     ]),
     "contact": ("Contact", "We answer on Telegram", [
         ("Questions and corrections", f"{a(HELP, 'Message us on Telegram')}. If a figure looks wrong, send the IPO name and what should be there."),
-        ("Plans and payments", f"Open {a(BOT, 'the Telegram bot')} to see plans or your subscription."),
         ("Stay safe", "Never send anyone your UPI PIN, OTP, password or demat login. We will not ask for them."),
     ]),
     "404": ("Page not found", "That address has nothing on it", [
@@ -78,7 +66,7 @@ def render(key, logo, v):
     title, sub, points = PAGES[key]
     meta = '<meta name="robots" content="noindex">' if key == "404" else f'<link rel="canonical" href="{build.SITE}/{key}/">'
     items = "".join(f"<li><b>{i:02d}</b><h2>{t}</h2><p>{p}</p></li>" for i, (t, p) in enumerate(points, 1))
-    stamp = f'<p class="stamp">Last updated {UPDATED}</p>' if key in ("disclaimer", "privacy", "terms", "refunds") else ""
+    stamp = f'<p class="stamp">Last updated {UPDATED}</p>' if key in ("disclaimer", "privacy", "terms") else ""
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | ipovise</title>
 <meta name="description" content="{sub}.">{meta}
