@@ -352,6 +352,36 @@ def checked(r):
             "with software help, so please confirm important figures in the prospectus.</p>")
 
 
+def review_dates(slug_, meta, body):
+    """When a review was first published and last rewritten, kept in ipo/reviews.json. Only new words
+    in reviews/<slug>.json or .html move the second date: fresh exchange figures do not."""
+    store = ROOT / "ipo" / "reviews.json"
+    seen = json.loads(store.read_text()) if store.exists() else {}
+    words = json.dumps([meta.get(k) for k in ("title", "heading", "intro")] + [body], ensure_ascii=False)
+    mark = hashlib.sha1(words.encode()).hexdigest()[:12]
+    old = seen.get(slug_)
+    if old and old[0] == mark:
+        return old[1], old[2]
+    today = dt.datetime.now(IST).date().isoformat()
+    first = old[1] if old else today
+    if meta.get("published"):                  # a draft has no date yet
+        seen[slug_] = [mark, first, today]
+        store.write_text(json.dumps(seen, indent=0, sort_keys=True) + "\n")
+    return first, today
+
+
+def article(html, r, meta, first, last):
+    """Tells search and AI tools that a review is an article by ipovise, and how fresh it is"""
+    here = f"{SITE}/ipo/{r['slug']}/"
+    org = {"@type": "Organization", "name": "ipovise", "url": f"{SITE}/",
+           "logo": {"@type": "ImageObject", "url": f"{SITE}/apple-touch-icon.png"}}
+    shot = re.search(r'<meta property="og:image" content="([^"]+)"', html)
+    return ld({"@context": "https://schema.org", "@type": "Article", "headline": meta["heading"],
+               "description": review_desc(r), "image": shot.group(1) if shot else f"{SITE}/apple-touch-icon.png",
+               "datePublished": first, "dateModified": last, "inLanguage": "en-IN",
+               "mainEntityOfPage": here, "author": org, "publisher": org})
+
+
 def review_page(html, r, slug_):
     """Adds the long review in reviews/<slug>.json + .html. Edit those files to change it; "published": false hides it."""
     meta_file = ROOT / "reviews" / f"{slug_}.json"
@@ -360,7 +390,10 @@ def review_page(html, r, slug_):
     meta = json.loads(meta_file.read_text())
     if not (meta.get("published") or os.environ.get("DRAFTS")):
         return html
-    art, chapters = meta_file.with_suffix(".html").read_text().split("<!--chapters-->")
+    body = meta_file.with_suffix(".html").read_text()
+    art, chapters = body.split("<!--chapters-->")
+    label = article(html, r, meta, *review_dates(slug_, meta, body))
+    html = html.replace("</head>", label + "</head>", 1)
     price, low, lot = r.get("price"), r.get("low"), r.get("lot")
     gone = dash("The exchange has not given this figure yet.")
     stats = [("Price per share", (f"{money(low)} to " if low and low != price else "") + money(price) if price else gone),
