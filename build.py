@@ -43,6 +43,8 @@ html{scroll-behavior:smooth}.c{scroll-margin-top:12px;padding:18px}.c h2{color:v
 .scroll{overflow-x:auto}table.quota{display:table!important;width:100%;margin:0;border-collapse:collapse;border-spacing:0;font-size:14px}table.quota thead{display:table-header-group!important}table.quota tbody{display:table-row-group!important}table.quota tr{display:table-row!important;background:none;border:0;margin:0;padding:0}table.quota th,table.quota td{display:table-cell!important;width:auto;margin:0;padding:8px 4px;background:none!important;border-radius:0;border-bottom:1px solid #8883;text-align:right;vertical-align:top;font-family:var(--body);font-size:inherit}table.quota th:first-child{text-align:left}table.quota small{display:block;font-weight:400;opacity:.65}table.quota thead th{font-size:12px;opacity:.65}table.quota .sm th{padding-left:16px;font-weight:400}table.quota .sm td{opacity:.7}table.quota .tot *{font-weight:700}table.quota td{white-space:nowrap}table.quota td::before{content:none!important}@media(max-width:480px){table.quota{font-size:12px}}
 .more{margin-top:14px}.more ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 18px}.more li{border-top:1px solid var(--line);padding:10px 0;min-width:0}.more li a{font-weight:600;overflow-wrap:anywhere}.more li small{display:block;color:var(--mute);font-size:12px}.more p{margin-top:12px}.more p a{text-decoration:underline}
 #c p{margin:0 0 12px}#c a,#a a{text-decoration:underline}#f details{border-top:1px solid #8883;padding:10px 0}#f summary{cursor:pointer;font-weight:600}#f p{margin:8px 0 0}.asof{margin-top:24px}
+.al .go,.al a.go{display:inline-block;background:var(--accent);color:var(--on);border-radius:8px;padding:12px 20px;font-weight:600;text-decoration:none;white-space:nowrap}.al a.go.sm{padding:9px 14px;font-size:14px}.al ol{margin:10px 0;padding-left:20px}.al .pan a,.al .c>p a{text-decoration:underline}
+main.al h2{font-size:16px;margin:22px 0 8px}#q{width:100%;max-width:420px;box-sizing:border-box;height:48px;margin-top:14px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px}#q[hidden]{display:none}.al-list.c{padding:2px 14px}.al-list details{border-top:1px solid var(--line)}.al-list details:first-child{border:0}.al-list details[hidden]{display:none}.al-list summary{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer;list-style:none}.al-list summary::-webkit-details-marker{display:none}.dbox{width:40px;flex:none;text-align:center;font-size:12px;color:var(--mute)}.dbox b{display:block;font:600 22px var(--mono);color:var(--accent)}.nm{flex:1;min-width:0;overflow-wrap:anywhere}.nm small{display:block;font-size:12px;color:var(--mute)}.nm .tap{text-decoration:underline}.al-list details[open] .tap{visibility:hidden}.pan{padding:0 0 14px 52px;font-size:14px}
 """
 
 JS = """const $=i=>document.getElementById(i),B=document.body.dataset;
@@ -393,6 +395,55 @@ def share_image(r, folder):
     return f"{SITE}/ipo/{r['slug']}/share.png?v={seen.read_text()}"
 
 
+REGISTRARS = (("mufg", "https://in.mpms.mufg.com/Initial_Offer/public-issues.html"), ("intime", "https://in.mpms.mufg.com/Initial_Offer/public-issues.html"),
+              ("kfin", "https://ipostatus.kfintech.com/"), ("bigshare", "https://ipo.bigshareonline.com/ipo_status.html"),
+              ("skyline", "https://www.skylinerta.com/ipo.php"), ("purva", "https://www.purvashare.com/investor-service/ipo-query"),
+              ("integrated", "https://ipostatus.integratedregistry.in/"), ("mas services", "https://www.masserv.com/"),
+              ("cameo", "https://ipo.cameoindia.com/"))
+BSE_CHECK = "https://www.bseindia.com/investors/appli_check.aspx"
+
+
+def registrar_of(r, co):
+    """The registrar's short name and allotment page, either of which may be unknown"""
+    full = r.get("registrar") or co.get("registrar")
+    name = short(full) if full else None
+    return name, next((u for k, u in REGISTRARS if name and k in name.lower()), None)
+
+
+def outlink(u, text, cls=""):
+    return f'<a{f' class="{cls}"' if cls else ""} href="{u}" target="_blank" rel="noopener">{text}</a>'
+
+
+def check_button(r, co, cls="go"):
+    page_ = registrar_of(r, co)[1]
+    return outlink(page_ or BSE_CHECK, "Check ↗" if page_ else "Check on BSE ↗", cls)
+
+
+def allot_steps(r, co):
+    name, page_ = registrar_of(r, co)
+    where = "that page" if page_ else "the BSE page"
+    return (f"<ol><li>Press Check.</li><li>Choose {esc(r['name'])} on {where}.</li><li>Type your PAN there. ipovise never asks for it.</li></ol>"
+            + (f'<p class="small">{outlink(BSE_CHECK, "Not showing? Check on BSE")}</p>' if page_ else
+               '<p class="small">' + ("This registrar's checking page is not added yet" if name else "The registrar's name is not added yet")
+               + ", so the button opens the BSE checking page.</p>"))
+
+
+def allot_when(r):
+    a, l = r.get("allot"), r.get("list")
+    if not a:
+        return "The allotment date is not announced yet."
+    past = a < dt.datetime.now(IST).date().isoformat()
+    return (f'Allotment <span class="al-due">{"was due" if past else "is expected"}</span> on <b>{day(a, "%A, %-d %B")}</b>.'
+            + (f" Listing: <b>{day(l)}</b>." if l else " The listing date is not announced yet."))
+
+
+def allot_status(r, co):
+    """The allotment block on an IPO's own page"""
+    name = registrar_of(r, co)[0]
+    return (f"<p>{allot_when(r)}</p><p>Registrar: <b>{esc(name) if name else 'Not added yet'}</b></p>"
+            f"<p>{check_button(r, co)}</p>{allot_steps(r, co)}")
+
+
 def page(r, co, chrome):
     name, sme = r["name"], r.get("sme")
     o, c, a, l = r["open"], r["close"], r.get("allot"), r.get("list")
@@ -447,6 +498,7 @@ def page(r, co, chrome):
         else:
             rows = [row("Retail, minimum", 1), row("Retail, maximum", retail), row("Small HNI, minimum", retail + 1), row("Big HNI, minimum", big)]
         section("l", "Lot sizes", "Lot sizes and amounts", kv(rows))
+    section("al", "Allotment", f"{esc(name)} IPO allotment status", allot_status(r, co) + '<p class="small"><a href="/ipo/allotment/">Allotment status of other IPOs</a></p>', " al")
     text = (r.get("size_text") or "").lower()
     fresh, ofs = "fresh" in text, "offer for sale" in text
     about = [("Board", "SME" if sme else "Mainboard")]
@@ -461,18 +513,10 @@ def page(r, co, chrome):
     if r.get("sector"):
         about.append(("Industry", esc(r["sector"])))
     section("a", "About the IPO", "About this IPO", kv(about))
-    registrar = r.get("registrar") or co.get("registrar")
     lead = r.get("lead") or co.get("lead") or []
-    reg = short(registrar) if registrar else None
-    check = next((u for k, u in (("mufg", "https://in.mpms.mufg.com/Initial_Offer/public-issues.html"), ("intime", "https://in.mpms.mufg.com/Initial_Offer/public-issues.html"),
-                                 ("kfin", "https://ipostatus.kfintech.com/"), ("bigshare", "https://ipo.bigshareonline.com/ipo_status.html"),
-                                 ("skyline", "https://www.skylinerta.com/ipo.php"), ("purva", "https://www.purvashare.com/investor-service/ipo-query"),
-                                 ("integrated", "https://ipostatus.integratedregistry.in/"), ("mas services", "https://www.masserv.com/")) if reg and k in reg.lower()), None)
     missing = "This has not been published for this IPO yet"
     company = [("Company website", link(web, esc(webname)) if web else dash("The exchange does not publish company websites and this one has not been added yet")),
-               ("Registrar", esc(reg) if reg else dash(missing)),
-               ("Lead manager" + ("s" if len(lead) > 1 else ""), "<br>".join(esc(short(x)) for x in lead) if lead else dash(missing)),
-               (f"Check allotment{' (from ' + day(a) + ')' if a else ''}", link(check, "Registrar page") if check else dash("The registrar's allotment page is not known for this IPO yet"))]
+               ("Lead manager" + ("s" if len(lead) > 1 else ""), "<br>".join(esc(short(x)) for x in lead) if lead else dash(missing))]
     for label, key in (("Full prospectus", "rhp"), ("Price ratios", "ratios"), ("Big investors who bought early", "anchor_doc")):
         doc = url(r.get(key)) or url(co.get(key))
         company.append((label, link(doc, "Download from NSE" if "nseindia" in doc else "Download") if doc else dash(missing)))
@@ -593,6 +637,50 @@ def calculator(kept, chrome):
 """
 
 
+ALLOT_JS = """(()=>{const t=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),$=i=>document.getElementById(i),next=$('next'),past=$('past');
+[...next.querySelectorAll('details')].filter(d=>d.dataset.a<t).reverse().forEach(d=>{d.querySelector('.al-due').textContent='was due';past.querySelector('.al-list').prepend(d)});
+const q=$('q'),find=()=>{const v=q.value.trim().toLowerCase();let n=0;[next,past].forEach(s=>{let k=0;s.querySelectorAll('details').forEach(d=>{d.hidden=!d.dataset.n.includes(v);if(!d.hidden)k++});s.hidden=!k;n+=k});$('none').hidden=!!n};
+q.hidden=false;q.oninput=find;find()})()"""
+
+
+def allotment(kept, companies, chrome):
+    """One page: every recent and coming allotment with its check button"""
+    today = dt.datetime.now(IST).date()
+    since, today = (today - dt.timedelta(days=14)).isoformat(), today.isoformat()
+    shown = sorted((r for r in kept.values() if r.get("allot") and r["allot"] >= since), key=lambda r: (r["allot"], r["name"]))
+
+    def row(r):
+        co = companies.get(r["slug"], {})
+        name = registrar_of(r, co)[0]
+        return (f'<details data-a="{r["allot"]}" data-n="{esc(r["name"].lower())}"><summary><span class="dbox"><b>{day(r["allot"], "%-d")}</b>{day(r["allot"], "%b")}</span>'
+                f'<span class="nm"><b>{esc(r["name"])}</b><small>{esc(name) if name else "Registrar not added yet"}</small><small class="tap">Details</small></span>'
+                f'{check_button(r, co, "go sm")}</summary><div class="pan"><p>{allot_when(r)}</p>{allot_steps(r, co)}'
+                f'<p class="small"><a href="/ipo/{r["slug"]}/">{esc(r["name"])} IPO: full details</a></p></div></details>')
+
+    group = lambda i, label, rows: f'<section id="{i}"{"" if rows else " hidden"}><h2>{label}</h2><div class="c al-list">{"".join(map(row, rows))}</div></section>'
+    title = "IPO allotment status: dates and registrar links | ipovise"
+    desc = "Check IPO allotment status: allotment date, registrar and the official checking page for mainboard and SME IPOs in India."
+    here = f"{SITE}/ipo/allotment/"
+    empty = "" if shown else "<p>No allotment is due right now.</p>"
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
+<meta name="description" content="{desc}"><link rel="canonical" href="{here}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{here}"><meta property="og:image" content="{SITE}/apple-touch-icon.png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+{THEME}<link rel="stylesheet" href="/ipo/page.css?v={chrome['v']}"></head>
+<body><main class="al">
+<header><a class="brand" href="/">{chrome['logo']}</a><div class="right"><a href="/">All IPOs</a><div class="mode" role="group" aria-label="Page colours"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div></div></header>
+<h1>IPO allotment status</h1>
+<p class="intro">See when allotment is due and check it on the official registrar page.</p>
+<input id="q" type="search" placeholder="Search IPO name" aria-label="Search IPO name" autocomplete="off" hidden>
+{empty}{group("next", "Coming next", [r for r in shown if r["allot"] >= today])}{group("past", "Date passed, check now", [r for r in reversed(shown) if r["allot"] < today])}
+<p id="none" role="status" hidden>No allotment found for that name. Older IPOs are on the <a href="/">full IPO list</a>.</p>
+<p class="stamp asof">Dates come from the stock exchange and can change. The registrar decides the allotment; ipovise only links to the checking page.</p>
+</main>{FOOTER}<script src="/ipo/page.js?v={chrome['v']}"></script><script>{ALLOT_JS}</script></body></html>
+"""
+
+
 def main():
     if len(sys.argv) > 1:
         feed = json.loads(Path(sys.argv[1]).read_text())
@@ -631,10 +719,12 @@ def main():
         (out / s / "index.html").write_text(review_page(page(r, companies.get(s, {}), chrome), r, s))
     (out / "calculator").mkdir(exist_ok=True)
     (out / "calculator" / "index.html").write_text(calculator(kept, chrome))
+    (out / "allotment").mkdir(exist_ok=True)
+    (out / "allotment" / "index.html").write_text(allotment(kept, companies, chrome))
     store.write_text(json.dumps(kept, ensure_ascii=False, indent=0, sort_keys=True) + "\n")
     (out / "pages.json").write_text(json.dumps(links, separators=(",", ":"), sort_keys=True))
     (ROOT / "index.html").write_text(re.sub(r"<!--list-->.*?<!--/list-->", lambda _: f"<!--list-->{home_list(kept)}<!--/list-->", HOME, flags=re.S))
-    urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/calculator/"] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
+    urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/calculator/", f"{SITE}/ipo/allotment/"] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
     changed = lastmod(urls)
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                       + "".join(f"<url><loc>{u}</loc><lastmod>{changed[u]}</lastmod></url>" for u in urls) + "</urlset>\n")
