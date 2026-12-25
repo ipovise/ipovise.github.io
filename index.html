@@ -4,7 +4,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="IPO List India: Dates, Price, Lot Size | ipovise"><meta property="og:description" content="Mainboard and SME IPOs in India in one list: open, close, allotment and listing dates, price, lot size, issue size, subscription and listing result."><meta property="og:url" content="https://ipovise.in/"><meta property="og:image" content="https://ipovise.in/ipo/share/home.png?v=aeeb78c07f"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://ipovise.in/#org","name":"ipovise","url":"https://ipovise.in/","logo":"https://ipovise.in/apple-touch-icon.png"},{"@type":"WebSite","name":"ipovise","url":"https://ipovise.in/","publisher":{"@id":"https://ipovise.in/#org"}}]}</script>
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
 let THEME;try{THEME=localStorage.getItem('ipowise.theme')}catch(e){}
 const darkQ=matchMedia('(prefers-color-scheme:dark)');
@@ -261,7 +261,9 @@ function keepDropped(d,kept){const have=new Set(d.ipos.map(o=>PAGES[slug(o)]||o.
  Object.values(kept).filter(k=>!have.has(k.slug)&&!have.has(k.name)).forEach(k=>{d.ipos.push(k);PAGES[slug(k)]=k.slug})}
 const href=o=>PAGES[slug(o)]?`/ipo/${PAGES[slug(o)]}/`:'#'+slug(o);
 function draw(){if(!DATA)return;const id=location.hash.slice(1),o=DATA.ipos.find(i=>slug(i)===id);if(o&&PAGES[id])return location.replace(href(o));m.innerHTML=o?detail(o):list();document.title=o?o.name+' IPO: dates, price, lot size | ipovise':HOME}
-async function load(){try{const r=await fetch(SRC+'?t='+Math.floor(Date.now()/3e5));if(!r.ok)throw 0;const d=await r.json();PAGES=await fetch('/ipo/pages.json').then(p=>p.ok?p.json():{}).catch(()=>({}));keepDropped(d,await fetch('/ipo/data.json').then(p=>p.ok?p.json():{}).catch(()=>({})));DATA=d;draw()}
+// all three files are asked for at once, so the page is drawn sooner
+const extra=u=>fetch(u).then(p=>p.ok?p.json():{}).catch(()=>({}));
+async function load(){try{const [r,pages,kept]=await Promise.all([fetch(SRC+'?t='+Math.floor(Date.now()/3e5)),extra('/ipo/pages.json'),extra('/ipo/data.json')]);if(!r.ok)throw 0;const d=await r.json();PAGES=pages;keepDropped(d,kept);DATA=d;draw()}
  catch(e){if(!DATA)document.getElementById('load').innerHTML='<span class="note" role="alert">The latest figures could not be loaded. Check your internet and try again</span> <button data-retry>Try again</button>'}}
 addEventListener('click',e=>{const tip=e.target.closest('[data-tip]');document.querySelector('.tip')?.remove();
  if(tip){const p=document.createElement('p');p.className='tip';p.setAttribute('role','status');p.textContent=tip.dataset.tip;document.body.append(p);return}
