@@ -206,7 +206,7 @@ function todayBlock(){
  const top=all.filter(o=>['open','closed'].includes(state(o))&&o.sub!=null).sort((a,b)=>b.sub-a.sub).slice(0,4);
  const x=v=>v==null?dash('Not published for this IPO'):v.toFixed(1)+'x';
  const count=(n,key)=>`<div><b>${all.filter(o=>o[key]===NOW).length}</b><small>${n}</small></div>`;
- const soon=all.concat(KEPT.filter(k=>!all.some(o=>o.name===k.name))).filter(o=>state(o)==='soon').sort((a,b)=>(a.open+a.name).localeCompare(b.open+b.name));
+ const soon=all.filter(o=>state(o)==='soon').sort((a,b)=>(a.open+a.name).localeCompare(b.open+b.name));
  const coming=`<div class="coming"><h2>Coming next</h2>${soon.slice(0,5).map(o=>`<a class="c" href="${href(o)}"><b>${esc(o.name)}</b>${o.sme?'<i>SME</i>':'<i>Mainboard</i>'}<small>${short(o.open)} to ${short(o.close)} · ${o.price==null?'Price not out yet':o.low&&o.low<o.price?`${inr(o.low)} to ${inr(o.price)}`:inr(o.price)}${cost(o)==null?'':` · min ${inr(cost(o)*(o.sme?Math.max(2,Math.floor(2e5/cost(o))+1):1))}`}</small></a>`).join('')||'<p class="small">No new IPO has been announced yet</p>'}<p class="small"><a href="/ipo/upcoming/">All upcoming IPOs</a> · <a href="/ipo/sme/">SME IPOs</a></p></div>`;
  return `<div class="counts">${count('Close today','close')}${count('Allotment today','allot')}${count('List today','list')}</div>`+h('What to do today',new Date(NOW+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'}))+
  `<div class="cols">${card('Last day to apply','bad','close','Nothing closes today',dm,o=>`<small>One lot ${lotCost(o)}</small>`)}${card('Check your allotment','warn','allot','No allotment today',dm)}${card('Listing today','good','list','Nothing lists today',gainN)}</div>`+coming+
@@ -255,10 +255,13 @@ function detail(o){
  sec('Lot sizes',lots(o))+
  sec('Company',dl([['Industry',o.sector?esc(o.sector):dash(late)],['Registrar (allotment)',o.registrar?esc(o.registrar):dash(late)],['Lead manager',o.lead?esc(o.lead.join(', ')):dash(late)],['Prospectus',o.rhp&&/^https:/.test(o.rhp)?`<a href="${esc(o.rhp)}" target="_blank" rel="noopener">Open the file</a>`:dash(late)]]))+
  '</div>'}
-let back=0,PAGES={},KEPT=[];
+let back=0,PAGES={};
+// an IPO the daily data stops carrying stays in the list, from the saved copy
+function keepDropped(d,kept){const have=new Set(d.ipos.map(o=>PAGES[slug(o)]||o.name));
+ Object.values(kept).filter(k=>!have.has(k.slug)&&!have.has(k.name)).forEach(k=>{d.ipos.push(k);PAGES[slug(k)]=k.slug})}
 const href=o=>PAGES[slug(o)]?`/ipo/${PAGES[slug(o)]}/`:'#'+slug(o);
 function draw(){if(!DATA)return;const id=location.hash.slice(1),o=DATA.ipos.find(i=>slug(i)===id);if(o&&PAGES[id])return location.replace(href(o));m.innerHTML=o?detail(o):list();document.title=o?o.name+' IPO: dates, price, lot size | ipovise':HOME}
-async function load(){try{const r=await fetch(SRC+'?t='+Math.floor(Date.now()/3e5));if(!r.ok)throw 0;const d=await r.json();PAGES=await fetch('/ipo/pages.json').then(p=>p.ok?p.json():{}).catch(()=>({}));KEPT=Object.values(await fetch('/ipo/data.json').then(p=>p.ok?p.json():{}).catch(()=>({})));DATA=d;draw()}
+async function load(){try{const r=await fetch(SRC+'?t='+Math.floor(Date.now()/3e5));if(!r.ok)throw 0;const d=await r.json();PAGES=await fetch('/ipo/pages.json').then(p=>p.ok?p.json():{}).catch(()=>({}));keepDropped(d,await fetch('/ipo/data.json').then(p=>p.ok?p.json():{}).catch(()=>({})));DATA=d;draw()}
  catch(e){if(!DATA)document.getElementById('load').innerHTML='<span class="note" role="alert">The latest figures could not be loaded. Check your internet and try again</span> <button data-retry>Try again</button>'}}
 addEventListener('click',e=>{const tip=e.target.closest('[data-tip]');document.querySelector('.tip')?.remove();
  if(tip){const p=document.createElement('p');p.className='tip';p.setAttribute('role','status');p.textContent=tip.dataset.tip;document.body.append(p);return}
