@@ -2,7 +2,8 @@
 Run: python3 build.py            (reads the live IPO data)
      python3 build.py ipo.json   (reads a local copy)
 What the exchange does not publish goes in companies.json, by page name: web, logo ("dark": true for a white logo),
-about, value_cr, registrar, lead, rhp, and quota rows [group, note, shares] with quota_src."""
+about, value_cr, registrar, lead, rhp, face, maker (market maker), ratios_text and anchor_doc_text (lists of
+plain lines), and quota rows [group, note, shares] with quota_src (or quota_note to replace the whole footnote)."""
 import os, datetime as dt
 import hashlib
 import html
@@ -222,7 +223,8 @@ def quota_added(r, co):
     total = sum(n for _, _, n in rows)
     body = "".join(f'<tr><th scope="row">{esc(g)}<small>{esc(note)}</small></th><td>{share(n / total)}</td><td>{inr(n)}</td><td>{cr(n * price)}</td></tr>' for g, note, n in rows)
     body += f'<tr class="tot"><th scope="row">Total</th><td>100%</td><td>{inr(total)}</td><td>{cr(total * price)}</td></tr>'
-    foot = f"The exchange does not publish this quota here. These share counts are from {esc(co.get('quota_src', 'a public IPO listing'))}; value counted at {money(price)}. Check the prospectus."
+    foot = (f"{esc(co['quota_note'])} Value counted at {money(price)}." if co.get("quota_note") else
+            f"The exchange does not publish this quota here. These share counts are from {esc(co.get('quota_src', 'a public IPO listing'))}; value counted at {money(price)}. Check the prospectus.")
     return ('<div class="scroll"><table class="quota"><thead><tr><th>Group</th><th>Share</th><th>Shares offered</th><th>Value</th></tr></thead><tbody>'
             + body + f'</tbody></table></div><p class="stamp">{foot}</p>')
 
@@ -468,7 +470,7 @@ def page(r, co, chrome):
     strip = [("Price band" if low and price and low < price else "Price", band or dash("Price not announced yet")),
              (f"One lot, {inr(lot)} shares" if lot else "One lot", money(plan[0]) if plan else dash("Price or lot size not announced yet")),
              ("Issue size", "₹" + f"{r['size']:,.2f}".rstrip("0").rstrip(".") + " cr" if r.get("size") else dash("Issue size not published yet")),
-             ("Face value", money(r["face"]) if r.get("face") else dash("The exchange has not published the face value for this IPO"))]
+             ("Face value", money(r.get("face") or co["face"]) if r.get("face") or co.get("face") else dash("The exchange has not published the face value for this IPO"))]
     sections, toc = [], []
 
     def section(i, short_title, title, body, cls=""):
@@ -519,7 +521,11 @@ def page(r, co, chrome):
                ("Lead manager" + ("s" if len(lead) > 1 else ""), "<br>".join(esc(short(x)) for x in lead) if lead else dash(missing))]
     for label, key in (("Full prospectus", "rhp"), ("Price ratios", "ratios"), ("Big investors who bought early", "anchor_doc")):
         doc = url(r.get(key)) or url(co.get(key))
-        company.append((label, link(doc, "Download from NSE" if "nseindia" in doc else "Download") if doc else dash(missing)))
+        lines = co.get(key + "_text")
+        company.append((label, link(doc, "Download from NSE" if "nseindia" in doc else "Download") if doc
+                        else "<br>".join(map(esc, lines)) if lines else dash(missing)))
+    if co.get("maker"):
+        company.insert(2, ("Market maker", esc(short(co["maker"]))))
     intro = f"<p>{esc(co['about'])}</p>" if co.get("about") else '<p class="stamp">A short description of the company has not been added yet.</p>'
     section("c", "Company", "What the company does", intro + kv(company))
     faq = [("What is the last time to apply?", f"{day(c, '%-d %B %Y')}. The UPI request must be approved by 5:00 PM that day.")]

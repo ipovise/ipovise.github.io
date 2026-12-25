@@ -1,5 +1,7 @@
 {
- "cloud-interiors": {"about": "Cloud Interiors is a company from Kanchipuram, Tamil Nadu, that does interior fit-out and contracting work for offices and other commercial spaces across India."},
+ "cloud-interiors": {
+  "about": "Cloud Interiors is a company from Kanchipuram, Tamil Nadu, that does interior fit-out and contracting work for offices and other commercial spaces across India."
+ },
  "supreet-chemicals": {
   "web": "https://www.supreetchemicals.com/",
   "logo": "https://www.supreetchemicals.com/uploads/images/1/logo-dark1.png",
@@ -219,7 +221,49 @@
  },
  "apar-advertisers": {
   "about": "An outdoor advertising company that sells hoarding space and runs ad campaigns for clients.",
-  "registrar": "Bigshare Services Private Limited"
+  "registrar": "Bigshare Services Private Limited",
+  "web": "https://www.aparadvertisers.com/",
+  "face": 10,
+  "lead": [
+   "Pune E-Stock Broking Limited"
+  ],
+  "maker": "Pune E-Stock Broking Limited",
+  "quota": [
+   [
+    "Anchor investors",
+    "Big funds, filled before opening",
+    710400
+   ],
+   [
+    "Big institutions (QIB)",
+    "Without anchor",
+    475200
+   ],
+   [
+    "Wealthy investors (NII)",
+    "Above ₹2 lakh",
+    360000
+   ],
+   [
+    "Small investors",
+    "Individual investors",
+    835200
+   ],
+   [
+    "Market maker",
+    "Reserved",
+    126400
+   ]
+  ],
+  "quota_note": "Share counts from BSE's issue page and demand schedule; the anchor figure is worked out from them.",
+  "ratios_text": [
+   "P/E before the issue: 7.46 (₹75 ÷ FY26 earnings of ₹10.05 a share)",
+   "Return on net worth, FY26: 43.03%",
+   "Return on equity, FY26: 54.83%"
+  ],
+  "anchor_doc_text": [
+   "₹5.33 crore (7,10,400 shares at ₹75)"
+  ]
  },
  "appl-containers": {
   "about": "A Bhavnagar, Gujarat company that makes shipping containers and has started leasing them."
