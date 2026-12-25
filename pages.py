@@ -5,6 +5,15 @@ import build
 
 UPDATED = "25 December 2026"
 HELP = "https://t.me/marketmiint?direct"
+# the longer line Google shows under each title
+SEO = {
+    "about": "About ipovise: a free list of mainboard and SME IPOs in India, where its figures come from and how often they are refreshed.",
+    "how-to-apply": "How to apply for an IPO in India with UPI in five steps: what you need, approving the money block, checking allotment and listing day.",
+    "disclaimer": "ipovise is not SEBI registered and gives no IPO advice. Read the risks and check every figure in the prospectus before you apply.",
+    "privacy": "ipovise has no account, form, advertising or cookies. See what visit counting and hosting services receive and what stays on your device.",
+    "terms": "Terms of use for ipovise: free to read for your own use, no bulk copying, and figures and company facts only, not IPO advice.",
+    "contact": "Contact ipovise on Telegram with questions or to report a wrong IPO figure. We never ask for your UPI PIN, OTP or password.",
+}
 
 
 def a(u, t):
@@ -70,7 +79,7 @@ def render(key, logo, v):
     stamp = f'<p class="stamp">Last updated {UPDATED}</p>' if key in ("disclaimer", "privacy", "terms") else ""
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | ipovise</title>
-<meta name="description" content="{sub}.">{meta}
+<meta name="description" content="{SEO.get(key, sub + '.')}">{meta}
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 {build.THEME}<link rel="stylesheet" href="/ipo/page.css?v={v}"><style>{STYLE}</style></head>

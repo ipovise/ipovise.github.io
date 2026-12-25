@@ -353,7 +353,10 @@ def review_page(html, r, slug_):
              "peers": "Price check", "strengths": "Strengths", "risks": "Risks"}
     live = re.search(r'<nav class="toc"[^>]*>(.*?)</nav>', html, re.S)
     chips = "".join(f'<a href="#{i}">{names.get(i, i.title())}</a>' for i in ids) + (live.group(1) if live else "")
-    title = esc(meta["title"])
+    t = meta["title"]                          # Google cuts titles after about 60 characters
+    if len(t) > 60:
+        t = t.replace(", Allotment Status", ", Allotment")
+    title = esc(t)
     html = re.sub(r"<title>.*?</title>", lambda _: f"<title>{title}</title>", html, count=1, flags=re.S)
     html = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m.group(1) + title, html, count=1)
     desc = esc(review_desc(r))
@@ -562,7 +565,7 @@ def page(r, co, chrome):
     section("f", "Questions", "Common questions", "".join(f"<details><summary>{esc(q_)}</summary><p>{esc(a_)}</p></details>" for q_, a_ in faq))
 
     title = page_title(name)
-    desc = f"{name} IPO {'(SME) ' if sme else ''}opens {day(o, '%-d %b %Y')}, closes {day(c, '%-d %b %Y')}. " + (f"Price {band}. " if band else "") + "Quota, subscription, allotment and listing dates."
+    desc = f"{name} IPO {'(SME) ' if sme else ''}opens {day(o, '%-d %b %Y')}, closes {day(c, '%-d %b %Y')}. " + (f"Price {band}. " if band else "") + "Lot size, quota, subscription, allotment and listing dates."
     here = f"{SITE}/ipo/{r['slug']}/"
     data = {"open": o, "close": c, "allot": a or "", "list": l or "", "gain": "" if r.get("listed_pct") is None else r["listed_pct"], "sme": 1 if sme else 0,
             "one": plan[0] if plan else 0, "lot": lot or 0, "min": plan[1] if plan else 1, "big": plan[3] if plan else 0, "trust": 1 if trust(r) else 0}
@@ -767,8 +770,8 @@ def calendar(kept, chrome):
     fallback = f'<div class="cal-box cal-day"><ul>{plain}</ul></div>' if plain else '<div class="cal-box cal-day"><p>No IPO dates are coming up right now.</p></div>'
     group = lambda i, label, items: f'<div class="cal-g" id="{i}" role="group" aria-label="{label}">' + "".join(f'<button data-v="{v}">{t}</button>' for v, t in items) + "</div>"
     tags = "".join(f'<span class="cal-t" style="background:var(--{c}b);color:var(--{c})">{t}</span>' for c, t in (("co", "Opens"), ("cc", "Closes"), ("ca", "Allotment"), ("cl", "Lists")))
-    title = "IPO calendar: opening, closing, allotment and listing dates | ipovise"
-    desc = "IPO calendar for India: see which mainboard and SME IPOs open, close, allot shares and list on each date."
+    title = "IPO calendar: opening, allotment, listing dates | ipovise"
+    desc = "IPO calendar for India: see which mainboard and SME IPOs open, close, allot shares and list on each date, in one day by day view."
     here = f"{SITE}/ipo/calendar/"
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     return f"""<!DOCTYPE html>
