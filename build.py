@@ -45,6 +45,16 @@ html{scroll-behavior:smooth}.c{scroll-margin-top:12px;padding:18px}.c h2{color:v
 .more{margin-top:14px}.more ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 18px}.more li{border-top:1px solid var(--line);padding:10px 0;min-width:0}.more li a{font-weight:600;overflow-wrap:anywhere}.more li small{display:block;color:var(--mute);font-size:12px}.more p{margin-top:12px}.more p a{text-decoration:underline}
 #c p{margin:0 0 12px}#c a,#a a{text-decoration:underline}#f details{border-top:1px solid #8883;padding:10px 0}#f summary{cursor:pointer;font-weight:600}#f p{margin:8px 0 0}.asof{margin-top:24px}
 .al .go,.al a.go{display:inline-block;background:var(--accent);color:var(--on);border-radius:8px;padding:12px 20px;font-weight:600;text-decoration:none;white-space:nowrap}.al a.go.sm{padding:9px 14px;font-size:14px}.al ol{margin:10px 0;padding-left:20px}.al .pan a,.al .c>p a{text-decoration:underline}
+.cal{--co:#0b6b45;--cob:#dcefe4;--cc:#b4372d;--ccb:#f8e1de;--ca:#8a5600;--cab:#f8ecd2;--cl:#2b5ea8;--clb:#e0e9f7}:root[data-theme=dark] .cal{--co:#7fd6a8;--cob:#16301f;--cc:#ff8a80;--ccb:#3a1c19;--ca:#ffc857;--cab:#33280f;--cl:#8fb6f5;--clb:#172540}
+.cal-bar{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;margin:14px 0}.cal-g{display:flex;gap:6px;flex-wrap:wrap}.cal-bar[hidden],.cal-side[hidden]{display:none}.cal-two{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+.cal-box{background:var(--paper);border:1px solid var(--line);border-radius:10px}.cal-mh{display:flex;justify-content:space-between;align-items:center;padding:8px 10px}.cal-mc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:0 10px 10px;text-align:center}.cal-mc b{font-size:11px;color:var(--mute)}
+.cal-mc button{border:0;padding:0;min-height:42px;background:none;font:600 13px var(--mono)}.cal-mc .wk{background:var(--soft)}.cal-mc .sel{background:var(--ink);color:var(--paper)}.cal-mc .td{box-shadow:inset 0 0 0 2px var(--accent)}.cal-dots{display:flex;gap:2px;justify-content:center;height:6px;margin-top:2px}.cal-dots i{width:6px;height:6px;border-radius:3px}
+.cal-day{display:flex;gap:16px;padding:12px 16px;margin-bottom:10px;scroll-margin-top:12px}.cal-day.sel{border:2px solid var(--ink)}.cal-day.past{opacity:.65}.cal-dt{flex:0 0 58px;text-align:center;font-size:12px;color:var(--mute)}.cal-dt b{display:block;font:600 28px var(--mono);color:var(--ink)}.cal-body{flex:1;min-width:0}
+.cal-sec{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;padding:5px 0}.cal-sec+.cal-sec{border-top:1px solid var(--line)}.cal-t{justify-self:start;align-self:start;border-radius:5px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.cal-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:4px 10px}.cal-ipo{display:block;text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-weight:600;font-size:13.5px;overflow-wrap:anywhere}.cal-ipo:hover{border-color:var(--accent)}.cal-ipo small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.cal-scroll{overflow-x:auto}.cal-row{display:grid;grid-template-columns:200px repeat(10,minmax(46px,1fr));min-width:660px;border-bottom:1px solid var(--line);font-size:13px}.cal-row>div{display:flex;align-items:center;justify-content:center;min-height:36px;text-align:center}.cal-row>div:first-child{justify-content:flex-start;flex-wrap:wrap;gap:0 5px;padding:3px 8px 3px 12px;text-align:left;position:sticky;left:0;background:var(--paper);z-index:1}.cal-row a{font-weight:600;text-decoration:none}.cal-row small{color:var(--mute)}.cal-row>.tx{background:var(--cob)}.cal-hd{font-size:12px;color:var(--mute);font-weight:600}
+.cal-row .cal-t{align-self:center}.cal-ap{align-self:center;width:100%;height:20px;background:#0b6b45;color:#fff;font-weight:700;font-size:11px;line-height:20px}.cal-ap.s{border-radius:10px 0 0 10px}.cal-ap.e{background:#b4372d;border-radius:0 10px 10px 0}#mb{display:none;margin-bottom:10px}
+@media(max-width:860px){.cal-two{grid-template-columns:minmax(0,1fr);gap:10px}#mb{display:inline-block}.cal-side:not(.open) .cal-box,.cal-side:not(.open) .cal-hint{display:none}.cal-day{gap:8px;padding:10px}.cal-dt{flex-basis:40px}.cal-dt b{font-size:20px}.cal-sec{grid-template-columns:minmax(0,1fr)}.cal-row{grid-template-columns:128px repeat(10,46px);min-width:588px}}
 main.al h2{font-size:16px;margin:22px 0 8px}#q{width:100%;max-width:420px;box-sizing:border-box;height:48px;margin-top:14px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px}#q[hidden]{display:none}.al-list.c{padding:2px 14px}.al-list details{border-top:1px solid var(--line)}.al-list details:first-child{border:0}.al-list details[hidden]{display:none}.al-list summary{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer;list-style:none}.al-list summary::-webkit-details-marker{display:none}.dbox{width:40px;flex:none;text-align:center;font-size:12px;color:var(--mute)}.dbox b{display:block;font:600 22px var(--mono);color:var(--accent)}.nm{flex:1;min-width:0;overflow-wrap:anywhere}.nm small{display:block;font-size:12px;color:var(--mute)}.nm .tap{text-decoration:underline}.al-list details[open] .tap{visibility:hidden}.pan{padding:0 0 14px 52px;font-size:14px}
 """
 
@@ -687,6 +697,78 @@ def allotment(kept, companies, chrome):
 """
 
 
+CAL_JS = r"""(()=>{const $=i=>document.getElementById(i),D=JSON.parse($('cd').textContent),NOW=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+const K=[['open','Opens','co'],['close','Closes','cc'],['allot','Allotment','ca'],['list','Lists','cl']];
+const P=s=>new Date(s+'T00:00:00Z'),S=d=>d.toISOString().slice(0,10),add=(s,n)=>{const d=P(s);d.setUTCDate(d.getUTCDate()+n);return S(d)};
+const F=(s,o)=>P(s).toLocaleDateString('en-IN',{timeZone:'UTC',...o});
+const work=(s,n,step=1)=>{const a=[];for(let d=s;a.length<n;d=add(d,step))if(P(d).getUTCDay()%6)a.push(d);return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=(k,d,ok)=>{try{const v=localStorage.getItem(k);return ok.includes(v)?v:d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let view=get('ipovise.cal.view','list',['list','timeline']),board=get('ipovise.cal.board','all',['all','main','sme']),sel=NOW,month=NOW.slice(0,7);
+const rows=()=>D.filter(v=>board==='all'||(board==='sme')===!!v.sme);
+const events=d=>K.map(k=>[k,rows().filter(v=>v[k[0]]===d)]).filter(x=>x[1].length);
+const tag=(k,t)=>`<span class="cal-t" style="background:var(--${k[2]}b);color:var(--${k[2]})">${t||k[1]}</span>`;
+const info=v=>[v.sme?'SME':'Mainboard',v.price?'₹'+v.price.toLocaleString('en-IN'):'price not announced',v.lot?'lot '+v.lot.toLocaleString('en-IN'):'lot not announced'].join(' · ');
+const url=v=>`/ipo/${v.slug}/`;
+const press=(id,cur)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cur));
+function draw(){
+ press('view',view);press('board',board);
+ const days=work(sel,5),t=work(sel,10);
+ $('range').textContent=F(days[0],{day:'numeric',month:'short'})+' to '+F(view==='list'?days[4]:t[9],{day:'numeric',month:'short'});
+ $('mt').textContent=F(month+'-01',{month:'long',year:'numeric'});
+ let c=[...'MTWTFSS'].map(x=>`<b>${x}</b>`).join('')+'<i></i>'.repeat((P(month+'-01').getUTCDay()+6)%7);
+ for(let d=month+'-01';d.startsWith(month);d=add(d,1)){const e=events(d);c+=`<button data-d="${d}" aria-label="${F(d,{day:'numeric',month:'long'})}${e.length?', '+e.map(x=>x[0][1]).join(', '):''}" class="${d===sel?'sel':days.includes(d)?'wk':''} ${d===NOW?'td':''}">${+d.slice(8)}<span class="cal-dots">${e.map(x=>`<i style="background:var(--${x[0][2]})"></i>`).join('')}</span></button>`}
+ $('mc').innerHTML=c;
+ if(view==='list'){
+  $('out').innerHTML=days.map(d=>{const e=events(d);return `<div class="cal-box cal-day ${d===sel?'sel':''} ${d<NOW?'past':''}" id="d${d}"><div class="cal-dt"><b>${+d.slice(8)}</b>${d===NOW?'<strong style="color:var(--accent)">Today</strong>':F(d,{weekday:'short'})}<br>${F(d,{month:'short'})}</div><div class="cal-body">${e.map(([k,vs])=>`<div class="cal-sec">${tag(k)}<div class="cal-list">${vs.map(v=>`<a class="cal-ipo" href="${url(v)}">${esc(v.name)}<small>${info(v)}</small></a>`).join('')}</div></div>`).join('')||`<p class="small">Nothing scheduled${d===NOW?' today':''}</p>`}</div></div>`}).join('');
+ }else{
+  const r=rows().filter(v=>t.some(d=>(d>=v.open&&d<=v.close)||d===v.allot||d===v.list)).sort((a,b)=>b.open.localeCompare(a.open)||a.name.localeCompare(b.name));
+  const x=d=>d===NOW?'tx':'';
+  $('out').innerHTML=r.length?`<div class="cal-box cal-scroll"><div class="cal-row cal-hd"><div>IPO</div>${t.map(d=>`<div class="${x(d)}">${+d.slice(8)}<br>${F(d,{weekday:'short'})}</div>`).join('')}</div>${r.map(v=>{const miss=!v.allot&&!v.list?'Allotment and listing dates are not announced yet':!v.allot?'Allotment date is not announced yet':!v.list?'Listing date is not announced yet':'';return `<div class="cal-row"><div><a href="${url(v)}">${esc(v.name)}</a>${v.sme?'<small>SME</small>':''}${miss?`<button class="dash" data-tip="${miss}" title="${miss}" aria-label="${miss}">–</button>`:''}</div>${t.map(d=>{let h='';if(d>=v.open&&d<=v.close)h=`<div class="cal-ap ${d===v.open?'s':''} ${d===v.close?'e':''}">${d===v.open?'Open':d===v.close?'Close':''}</div>`;if(d===v.allot)h=tag(K[2],'Allot');if(d===v.list)h=tag(K[3],'List');return `<div class="${x(d)}">${h}</div>`}).join('')}</div>`}).join('')}</div>`:'<div class="cal-box cal-day"><p class="small">No IPO dates in these two weeks.</p></div>';
+ }}
+$('view').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;put('ipovise.cal.view',v);draw()}};
+$('board').onclick=e=>{const v=e.target.dataset.v;if(v){board=v;put('ipovise.cal.board',v);draw()}};
+$('mc').onclick=e=>{const b=e.target.closest('[data-d]');if(b){sel=b.dataset.d;draw();if(view==='list')$('d'+sel)?.scrollIntoView({behavior:'smooth',block:'start'})}};
+const shift=n=>{sel=n>0?add(work(sel,5)[4],1):work(add(sel,-1),5,-1)[4];month=sel.slice(0,7);draw()};
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('today').onclick=$('range').onclick=()=>{sel=NOW;month=NOW.slice(0,7);draw()};
+const mv=n=>{const d=P(month+'-01');d.setUTCMonth(d.getUTCMonth()+n);month=S(d).slice(0,7);draw()};$('mp').onclick=()=>mv(-1);$('mn').onclick=()=>mv(1);
+$('mb').onclick=()=>{const o=$('side').classList.toggle('open');$('mb').textContent=o?'Hide month':'Show month'};
+document.querySelectorAll('.cal [hidden]').forEach(e=>e.hidden=false);draw()})()"""
+
+
+def calendar(kept, chrome):
+    """One page: opening, closing, allotment and listing dates, by day or as a timeline"""
+    today = dt.datetime.now(IST).date().isoformat()
+    keys = ("name", "slug", "sme", "price", "lot", "open", "close", "allot", "list")
+    data = [{k: r.get(k) for k in keys} for r in sorted(kept.values(), key=lambda r: r["name"])]
+    coming = sorted((r[k], label, r["name"], r["slug"]) for r in data
+                    for k, label in (("open", "opens"), ("close", "closes"), ("allot", "allotment"), ("list", "lists")) if r.get(k) and r[k] >= today)
+    plain = "".join(f'<li>{day(d, "%-d %b %Y")}: <a href="/ipo/{s}/">{esc(n)} IPO</a> {label}</li>' for d, label, n, s in coming)
+    fallback = f'<div class="cal-box cal-day"><ul>{plain}</ul></div>' if plain else '<div class="cal-box cal-day"><p>No IPO dates are coming up right now.</p></div>'
+    group = lambda i, label, items: f'<div class="cal-g" id="{i}" role="group" aria-label="{label}">' + "".join(f'<button data-v="{v}">{t}</button>' for v, t in items) + "</div>"
+    tags = "".join(f'<span class="cal-t" style="background:var(--{c}b);color:var(--{c})">{t}</span>' for c, t in (("co", "Opens"), ("cc", "Closes"), ("ca", "Allotment"), ("cl", "Lists")))
+    title = "IPO calendar: opening, closing, allotment and listing dates | ipovise"
+    desc = "IPO calendar for India: see which mainboard and SME IPOs open, close, allot shares and list on each date."
+    here = f"{SITE}/ipo/calendar/"
+    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
+<meta name="description" content="{desc}"><link rel="canonical" href="{here}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{here}"><meta property="og:image" content="{SITE}/apple-touch-icon.png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+{THEME}<link rel="stylesheet" href="/ipo/page.css?v={chrome['v']}"></head>
+<body><main class="cal">
+<header><a class="brand" href="/">{chrome['logo']}</a><div class="right"><a href="/">All IPOs</a><div class="mode" role="group" aria-label="Page colours"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div></div></header>
+<h1>IPO calendar</h1>
+<p class="intro">Opening, closing, allotment and listing dates.</p>
+<div class="cal-bar" hidden>{group("view", "View", (("list", "List"), ("timeline", "Timeline")))}<div class="cal-g"><button id="prev" aria-label="Earlier dates">‹</button><button id="range"></button><button id="next" aria-label="Later dates">›</button><button id="today">Today</button></div>{group("board", "Board", (("all", "All"), ("main", "Mainboard"), ("sme", "SME")))}</div>
+<div class="cal-two"><aside class="cal-side" id="side" hidden><button id="mb">Show month</button><div class="cal-box"><div class="cal-mh"><button id="mp" aria-label="Previous month">‹</button><b id="mt"></b><button id="mn" aria-label="Next month">›</button></div><div class="cal-mc" id="mc"></div></div><div class="cal-g" style="margin-top:10px">{tags}</div><p class="small cal-hint">Tap a date to jump to it.</p></aside><section id="out">{fallback}</section></div>
+<p class="stamp asof">Dates come from the stock exchange and can change. Check the registrar or exchange before acting.</p>
+</main>{FOOTER}<script type="application/json" id="cd">{blob}</script><script src="/ipo/page.js?v={chrome['v']}"></script><script>{CAL_JS}</script></body></html>
+"""
+
+
 def main():
     if len(sys.argv) > 1:
         feed = json.loads(Path(sys.argv[1]).read_text())
@@ -725,12 +807,14 @@ def main():
         (out / s / "index.html").write_text(review_page(page(r, companies.get(s, {}), chrome), r, s))
     (out / "calculator").mkdir(exist_ok=True)
     (out / "calculator" / "index.html").write_text(calculator(kept, chrome))
+    (out / "calendar").mkdir(exist_ok=True)
+    (out / "calendar" / "index.html").write_text(calendar(kept, chrome))
     (out / "allotment").mkdir(exist_ok=True)
     (out / "allotment" / "index.html").write_text(allotment(kept, companies, chrome))
     store.write_text(json.dumps(kept, ensure_ascii=False, indent=0, sort_keys=True) + "\n")
     (out / "pages.json").write_text(json.dumps(links, separators=(",", ":"), sort_keys=True))
     (ROOT / "index.html").write_text(re.sub(r"<!--list-->.*?<!--/list-->", lambda _: f"<!--list-->{home_list(kept)}<!--/list-->", HOME, flags=re.S))
-    urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/calculator/", f"{SITE}/ipo/allotment/"] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
+    urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/calculator/", f"{SITE}/ipo/allotment/", f"{SITE}/ipo/calendar/"] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
     changed = lastmod(urls)
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                       + "".join(f"<url><loc>{u}</loc><lastmod>{changed[u]}</lastmod></url>" for u in urls) + "</urlset>\n")
