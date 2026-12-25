@@ -3,7 +3,7 @@ import re
 
 import build
 
-UPDATED = "24 December 2026"
+UPDATED = "25 December 2026"
 HELP = "https://t.me/marketmiint?direct"
 
 
@@ -34,7 +34,8 @@ PAGES = {
         ("No link with the exchanges", "ipovise is not connected with or approved by SEBI, NSE, BSE, any company or any registrar. Their names belong to them."),
     ]),
     "privacy": ("Privacy policy", "What is stored, and where", [
-        ("No sign-up on this site", "The website has no account, no form, no advertising and no visitor tracking, and it sets no cookies."),
+        ("No sign-up on this site", "The website has no account, no form and no advertising, and it sets no cookies."),
+        ("Visit counting", "We use Cloudflare Web Analytics to count page views and see which websites visitors come from. It sets no cookies. When a page loads, Cloudflare receives your IP address and browser details."),
         ("Saved on your device", "Your light or dark choice and your list filters are kept in your own browser. Clearing the browser's site data removes them."),
         ("Other services", "The site is hosted on GitHub Pages, its data file is read from GitHub and its fonts from Google Fonts. Some company logos load from other websites. These services can see your IP address and browser type."),
         ("If you message us", f"Messages you send us on Telegram are used only to answer you. To have them removed, {a(HELP, 'ask us on Telegram')}. We do not sell your data."),
