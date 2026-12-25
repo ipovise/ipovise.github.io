@@ -11,7 +11,7 @@ function now(){const o=B.open,c=B.close,a=B.allot,l=B.list;let st='Closed',t,big
  else{t='Applications';big='Closed';d='Listing date is not announced yet'}
  $('st').textContent=st;$('st').className=st==='Open'?'live':'';$('when').textContent=t;$('big').textContent=big;$('date').textContent=d;
  document.querySelectorAll('.tl li[data-d]').forEach(li=>li.classList.toggle('done',li.dataset.d<=today))}
-now();
+if(B.open)now();
 const one=+B.one,lot=+B.lot,min=+B.min,sme=B.sme==='1',big=+B.big;
 if($('n')){const set=v=>{const n=Math.min(500,Math.max(min,Math.floor(+v)||min));$('n').value=n;$('amt').textContent='\u20b9'+(n*one).toLocaleString('en-IN');
  $('info').textContent=n+(n>1?' lots, ':' lot, ')+(n*lot).toLocaleString('en-IN')+' shares'+(B.trust==='1'?'':', '+(n*one<=200000&&!sme?'Retail':sme&&n===min?'Individual investor':n<big?'Small HNI':'Big HNI'))};

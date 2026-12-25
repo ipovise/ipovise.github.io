@@ -39,6 +39,7 @@ html{scroll-behavior:smooth}.c{scroll-margin-top:12px;padding:18px}.c h2{color:v
 .send{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;font-size:13px;color:#a0a2a8}.send a{color:#fff;text-decoration:none;border:1px solid #555;border-radius:99px;padding:9px 16px;font-size:14px}.send a:hover{border-color:#3ddc84}
 .intro{font-size:17px;margin:18px 0 0;max-width:720px}.toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.toc a{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 14px;text-decoration:none;font-size:14px}
 .money{text-align:center;padding:26px 18px}.money .amt{font:600 clamp(32px,11vw,46px)/1.15 var(--mono)}.step{display:flex;gap:14px;justify-content:center;align-items:center;margin:14px 0}.step button{width:48px;height:48px;font-size:22px}.step input{width:70px;height:48px;text-align:center;font:600 20px var(--mono);border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.nums .kv dd{white-space:nowrap;flex:none}.calc label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}.calc select{width:100%;max-width:420px;height:48px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:0 10px}.calc .err{color:#c0392b;font-weight:600;min-height:1.4em}:root[data-theme=dark] .calc .err{color:#ff8a7a}
 .scroll{overflow-x:auto}table.quota{display:table!important;width:100%;margin:0;border-collapse:collapse;border-spacing:0;font-size:14px}table.quota thead{display:table-header-group!important}table.quota tbody{display:table-row-group!important}table.quota tr{display:table-row!important;background:none;border:0;margin:0;padding:0}table.quota th,table.quota td{display:table-cell!important;width:auto;margin:0;padding:8px 4px;background:none!important;border-radius:0;border-bottom:1px solid #8883;text-align:right;vertical-align:top;font-family:var(--body);font-size:inherit}table.quota th:first-child{text-align:left}table.quota small{display:block;font-weight:400;opacity:.65}table.quota thead th{font-size:12px;opacity:.65}table.quota .sm th{padding-left:16px;font-weight:400}table.quota .sm td{opacity:.7}table.quota .tot *{font-weight:700}table.quota td{white-space:nowrap}table.quota td::before{content:none!important}@media(max-width:480px){table.quota{font-size:12px}}
 .more{margin-top:14px}.more ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 18px}.more li{border-top:1px solid var(--line);padding:10px 0;min-width:0}.more li a{font-weight:600;overflow-wrap:anywhere}.more li small{display:block;color:var(--mute);font-size:12px}.more p{margin-top:12px}.more p a{text-decoration:underline}
 #c p{margin:0 0 12px}#c a,#a a{text-decoration:underline}#f details{border-top:1px solid #8883;padding:10px 0}#f summary{cursor:pointer;font-weight:600}#f p{margin:8px 0 0}.asof{margin-top:24px}
@@ -57,7 +58,7 @@ function now(){const o=B.open,c=B.close,a=B.allot,l=B.list;let st='Closed',t,big
  else{t='Applications';big='Closed';d='Listing date is not announced yet'}
  $('st').textContent=st;$('st').className=st==='Open'?'live':'';$('when').textContent=t;$('big').textContent=big;$('date').textContent=d;
  document.querySelectorAll('.tl li[data-d]').forEach(li=>li.classList.toggle('done',li.dataset.d<=today))}
-now();
+if(B.open)now();
 const one=+B.one,lot=+B.lot,min=+B.min,sme=B.sme==='1',big=+B.big;
 if($('n')){const set=v=>{const n=Math.min(500,Math.max(min,Math.floor(+v)||min));$('n').value=n;$('amt').textContent='\\u20b9'+(n*one).toLocaleString('en-IN');
  $('info').textContent=n+(n>1?' lots, ':' lot, ')+(n*lot).toLocaleString('en-IN')+' shares'+(B.trust==='1'?'':', '+(n*one<=200000&&!sme?'Retail':sme&&n===min?'Individual investor':n<big?'Small HNI':'Big HNI'))};
@@ -427,7 +428,8 @@ def page(r, co, chrome):
         one, smallest, retail, big = plan
         section("money", "Money needed", "", f'<p class="stamp">Money needed to apply</p><p class="amt" id="amt">{money(one * smallest)}</p>'
                 f'<div class="step"><button id="less" aria-label="One lot less">−</button><input id="n" value="{smallest}" inputmode="numeric" aria-label="Number of lots"><button id="more" aria-label="One lot more">+</button></div>'
-                f'<p id="info">{smallest} lot{"s" if smallest > 1 else ""}, {inr(smallest * lot)} shares{"" if trust(r) else ", Individual investor" if sme else ", Retail"}</p>', " money")
+                f'<p id="info">{smallest} lot{"s" if smallest > 1 else ""}, {inr(smallest * lot)} shares{"" if trust(r) else ", Individual investor" if sme else ", Retail"}</p>'
+                f'<p class="small"><a href="/ipo/calculator/?ipo={r["slug"]}">Open in the lot cost calculator</a></p>', " money")
     q = quota(r) or quota_added(r, co)
     section("q", "Quota", "Quota: who gets how many shares", q or "<p>The exchange has not published the quota for this IPO" + (" yet." if dt.date.fromisoformat(o) >= dt.datetime.now(IST).date() else ".") + "</p>")
     b = bars(r)
@@ -519,6 +521,78 @@ def page(r, co, chrome):
 """
 
 
+CALC_JS = """const D=JSON.parse(document.getElementById('cd').textContent),C=i=>document.getElementById(i),
+day2=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),rs=v=>'\\u20b9'+v.toLocaleString('en-IN'),q=new URLSearchParams(location.search);
+const find=()=>D.find(x=>x.s===C('ci').value);
+function show(){const r=find(),t=C('cn').value.trim(),n=Number(t),ok=r&&r.one>0;let err='',amt='',info='';
+ C('cn').disabled=C('less').disabled=C('more').disabled=!ok;
+ if(ok){if(!/^[0-9]+$/.test(t))err='Type a whole number of lots, like '+r.min+'.';
+  else if(n<r.min)err='The smallest application for this IPO is '+r.min+(r.min>1?' lots.':' lot.');
+  else if(n>500)err='This calculator goes up to 500 lots.';
+  else{amt=rs(n*r.one);info=n+(n>1?' lots, ':' lot, ')+(n*r.lot).toLocaleString('en-IN')+' shares'+(r.trust?'':', '+(!r.sme&&n*r.one<=200000?'Retail':r.sme&&n===r.min?'Individual investor':n<r.big?'Small HNI':'Big HNI'))}}
+ C('amt').textContent=amt||'\\u2013';C('amt').title=amt?'':(ok?err:'Price or lot size is not out yet');C('info').textContent=info;C('err').textContent=err;
+ let note='';if(r){if(!ok)note='The price or lot size for this IPO is not out yet, so the amount cannot be worked out. Please check again later.';
+  else note=(r.band?'Worked out at the top price of the band, ':'Price ')+rs(r.price)+' a share.'+(day2>r.close?' Applications for this IPO have closed.':'')}
+ C('note').textContent=note;C('page').href='/ipo/'+r.s+'/';C('page').textContent=r.name+' IPO: dates and details';
+ history.replaceState(null,'','?ipo='+r.s+(amt?'&lots='+n:''))}
+const pick=()=>{const r=find();C('cn').value=r.one>0?r.min:'';show()};
+if(D.some(x=>x.s===q.get('ipo')))C('ci').value=q.get('ipo');
+else if(q.get('ipo'))C('gone').textContent='That IPO was not found, so another one is shown.';
+pick();if(q.get('lots')!==null&&find().one>0){C('cn').value=q.get('lots');show()}
+C('ci').onchange=()=>{C('gone').textContent='';pick()};C('cn').oninput=show;
+const step=d=>{const r=find(),n=Math.floor(Number(C('cn').value))||r.min-d;C('cn').value=Math.min(500,Math.max(r.min,n+d));show()};
+C('less').onclick=()=>step(-1);C('more').onclick=()=>step(1);
+"""
+
+
+def calculator(kept, chrome):
+    """One page: pick an IPO and a number of lots, see the money needed"""
+    today = dt.datetime.now(IST).date().isoformat()
+    now_ = sorted((r for r in kept.values() if r["close"] >= today), key=lambda r: (r["open"], r["name"]))
+    old = sorted((r for r in kept.values() if r["close"] < today), key=lambda r: (r["open"], r["name"]), reverse=True)
+    data = []
+    for r in now_ + old:
+        plan = lot_plan(r)
+        data.append({"s": r["slug"], "name": r["name"], "close": r["close"], "price": r.get("price") or 0, "lot": r.get("lot") or 0,
+                     "one": plan[0] if plan else 0, "min": plan[1] if plan else 1, "big": plan[3] if plan else 0,
+                     "band": 1 if r.get("low") and r.get("price") and r["low"] < r["price"] else 0,
+                     "sme": 1 if r.get("sme") else 0, "trust": 1 if trust(r) else 0})
+    group = lambda label, rows: f'<optgroup label="{label}">' + "".join(f'<option value="{r["slug"]}">{esc(r["name"])}{" (SME)" if r.get("sme") else ""}</option>' for r in rows) + "</optgroup>" if rows else ""
+    rows = []
+    for r in now_:
+        plan = lot_plan(r)
+        rows.append((f'<a href="/ipo/{r["slug"]}/">{esc(r["name"])} IPO</a><small>Opens {day(r["open"])}, closes {day(r["close"])}'
+                     + (f', {plan[1]} lot{"s" if plan[1] > 1 else ""} of {inr(r["lot"])} shares' if plan else "") + "</small>",
+                     money(plan[0] * plan[1]) if plan else dash("Price or lot size not announced yet")))
+    table = kv(rows) if rows else "<p>No IPO is open or coming up right now.</p>"
+    title = "IPO lot size calculator: money needed to apply | ipovise"
+    desc = "Pick an IPO and the number of lots to see the money you need to apply. Mainboard and SME IPOs in India, with lot size and minimum amount."
+    here = f"{SITE}/ipo/calculator/"
+    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
+<meta name="description" content="{desc}"><link rel="canonical" href="{here}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{here}"><meta property="og:image" content="{SITE}/apple-touch-icon.png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+{THEME}<link rel="stylesheet" href="/ipo/page.css?v={chrome['v']}"></head>
+<body><main>
+<header><a class="brand" href="/">{chrome['logo']}</a><div class="right"><a href="/">All IPOs</a><div class="mode" role="group" aria-label="Page colours"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div></div></header>
+<h1>IPO lot cost calculator</h1>
+<p class="intro">Pick an IPO and the number of lots to see the money you need to apply.</p>
+<div class="one">
+<section class="c calc money"><noscript><p>The calculator needs scripts turned on. The minimum amounts are listed below.</p></noscript>
+<label for="ci">IPO</label><select id="ci">{group("Open and upcoming", now_)}{group("Closed", old)}</select><p class="small" id="gone" role="status"></p>
+<p class="stamp">Money needed to apply</p><p class="amt" id="amt" aria-live="polite">–</p>
+<div class="step"><button id="less" aria-label="One lot less">−</button><input id="cn" inputmode="numeric" aria-label="Number of lots"><button id="more" aria-label="One lot more">+</button></div>
+<p class="err" id="err" role="alert"></p><p id="info"></p><p class="small" id="note"></p><p><a id="page" href="/">All IPOs</a></p></section>
+<section class="c nums"><h2>Minimum amount for open and upcoming IPOs</h2>{table}</section>
+</div>
+<p class="stamp asof">Figures come from the stock exchange. The money is blocked in your bank account until allotment. Check the prospectus before applying.</p>
+</main>{FOOTER}<script type="application/json" id="cd">{blob}</script><script src="/ipo/page.js?v={chrome['v']}"></script><script>{CALC_JS}</script></body></html>
+"""
+
+
 def main():
     if len(sys.argv) > 1:
         feed = json.loads(Path(sys.argv[1]).read_text())
@@ -555,10 +629,12 @@ def main():
     for s, r in kept.items():
         (out / s).mkdir(exist_ok=True)
         (out / s / "index.html").write_text(review_page(page(r, companies.get(s, {}), chrome), r, s))
+    (out / "calculator").mkdir(exist_ok=True)
+    (out / "calculator" / "index.html").write_text(calculator(kept, chrome))
     store.write_text(json.dumps(kept, ensure_ascii=False, indent=0, sort_keys=True) + "\n")
     (out / "pages.json").write_text(json.dumps(links, separators=(",", ":"), sort_keys=True))
     (ROOT / "index.html").write_text(re.sub(r"<!--list-->.*?<!--/list-->", lambda _: f"<!--list-->{home_list(kept)}<!--/list-->", HOME, flags=re.S))
-    urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
+    urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/calculator/"] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
     changed = lastmod(urls)
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                       + "".join(f"<url><loc>{u}</loc><lastmod>{changed[u]}</lastmod></url>" for u in urls) + "</urlset>\n")
