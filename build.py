@@ -141,13 +141,35 @@ def short(name):
     return re.sub(r"\s+(Private\s+)?(Limited|Ltd\.?)$", "", name.strip(), flags=re.I)
 
 
+def now_box(rows, today):
+    """A dated summary: what is open, and what opens, gets allotted and lists next. Every line names its date."""
+    rows = sorted(rows, key=lambda r: (r["open"], r["name"]))
+    full = lambda d: day(d, "%-d %B")
+    def names(rs):
+        out = [f'<a href="/ipo/{r["slug"]}/">{esc(r["name"])}</a>' for r in rs]
+        return out[0] if len(out) == 1 else ", ".join(out[:-1]) + " and " + out[-1]
+    lines = []
+    opened = [r for r in rows if r["open"] <= today <= r["close"]]
+    for d in sorted({r["close"] for r in opened}):
+        lines.append((f"Open, closing {full(d)}", names([r for r in opened if r["close"] == d])))
+    for key, label, none in (("open", "Opening", "No new dates announced yet"), ("allot", "Allotment due", None), ("list", "Listing", None)):
+        due = [r for r in rows if r.get(key) and (r[key] > today if key == "open" else r[key] >= today)]
+        if due:
+            d = min(r[key] for r in due)
+            lines.append((f"{label} {full(d)}", names([r for r in due if r[key] == d])))
+        elif none:
+            lines.append((f"{label} next", none))
+    return (f'<section class="tsum" id="sum"><h2>As of {day(today, "%-d %B %Y")}</h2><ul>'
+            + "".join(f"<li><b>{k}:</b> {v}</li>" for k, v in lines) + "</ul></section>")
+
+
 def home_list(kept):
     """A plain list of every IPO inside the home page, for search engines and for before the script runs. No verdicts."""
     rows = sorted(kept.values(), key=lambda r: (r["open"], r["close"]), reverse=True)
     items = "".join(f'<li><a href="/ipo/{r["slug"]}/">{esc(r["name"])} IPO</a><small>{"SME" if r.get("sme") else "Mainboard"}, '
                     f'opens {day(r["open"], "%-d %b %Y")}, closes {day(r["close"], "%-d %b %Y")}</small></li>' for r in rows)
     return ('<h1 class="hh">IPO list India<span>: mainboard and SME IPO dates, price and lot size</span></h1>'
-            f'<p class="small" id="load"></p><ul class="plain">{items}</ul>')
+            f'<p class="small" id="load"></p>{now_box(kept.values(), dt.datetime.now(IST).date().isoformat())}<ul class="plain">{items}</ul>')
 
 
 def page_title(name):
@@ -845,6 +867,7 @@ def list_page(kept, chrome, key):
 <body><main>
 <header><a class="brand" href="/">{chrome['logo']}</a><div class="right"><a href="/">All IPOs</a><div class="mode" role="group" aria-label="Page colours"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div></div></header>
 <h1>{h1}</h1><p class="small">{intro}</p>
+{now_box([r for r in kept.values() if key == "upcoming" or r.get("sme")], today)}
 {body}
 <p class="stamp asof">Figures come from the stock exchange and can change. Check the prospectus before applying.</p>
 </main>{FOOTER}<script>{LIST_JS}</script></body></html>
