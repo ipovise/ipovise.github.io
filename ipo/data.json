@@ -302,6 +302,21 @@
 "sub": 64.75948247557388,
 "symbol": "CARLINDIA"
 },
+"cloud-interiors": {
+"allot": "2026-12-10",
+"at": "2026-12-25T12:05+05:30",
+"close": "2026-12-09",
+"list": "2026-12-14",
+"listed_pct": -4.5,
+"lot": 2000,
+"name": "Cloud Interiors",
+"open": "2026-12-07",
+"price": 66.0,
+"size": 43.03,
+"slug": "cloud-interiors",
+"sme": true,
+"sub": 21.14
+},
 "conceptia-technologies": {
 "allot": "2026-12-31",
 "at": "2026-12-24T14:05+05:30",
