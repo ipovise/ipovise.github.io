@@ -146,7 +146,7 @@ def home_list(kept):
     rows = sorted(kept.values(), key=lambda r: (r["open"], r["close"]), reverse=True)
     items = "".join(f'<li><a href="/ipo/{r["slug"]}/">{esc(r["name"])} IPO</a><small>{"SME" if r.get("sme") else "Mainboard"}, '
                     f'opens {day(r["open"], "%-d %b %Y")}, closes {day(r["close"], "%-d %b %Y")}</small></li>' for r in rows)
-    return ('<h1 class="sr">IPO list India: mainboard and SME IPO dates, price and lot size</h1>'
+    return ('<h1 class="hh">IPO list India<span>: mainboard and SME IPO dates, price and lot size</span></h1>'
             f'<p class="small" id="load">Loading the latest figures…</p><ul class="plain">{items}</ul>')
 
 
@@ -398,11 +398,10 @@ def share_card(r):
             + "</div><footer>ipovise.in</footer></main>")
 
 
-def share_image(r, folder):
-    """Draws share.png when its figures change. Without Chrome the old picture, or the logo, is used."""
-    card = share_card(r)
+def draw(card, folder, name):
+    """Draws <name>.png when the card changes. Without Chrome the old picture is kept."""
     mark = hashlib.sha1(card.encode()).hexdigest()[:10]
-    png, seen = folder / "share.png", folder / "share.txt"
+    png, seen = folder / f"{name}.png", folder / f"{name}.txt"
     if not (png.exists() and seen.exists() and seen.read_text() == mark):
         chrome = next((c for c in (shutil.which("google-chrome"), "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
                        if c and Path(c).exists()), None)
@@ -420,7 +419,11 @@ def share_image(r, folder):
                     seen.write_text(mark)
     if not png.exists():
         return None
-    return f"{SITE}/ipo/{r['slug']}/share.png?v={seen.read_text()}"
+    return f"{SITE}/{png.relative_to(ROOT).as_posix()}?v={seen.read_text()}"
+
+
+def share_image(r, folder):
+    return draw(share_card(r), folder, "share")
 
 
 REGISTRARS = (("mufg", "https://in.mpms.mufg.com/Initial_Offer/public-issues.html"), ("intime", "https://in.mpms.mufg.com/Initial_Offer/public-issues.html"),
@@ -704,7 +707,7 @@ def allotment(kept, companies, chrome):
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
 <meta name="description" content="{desc}"><link rel="canonical" href="{here}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{here}"><meta property="og:image" content="{SITE}/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{here}">{picture(chrome, "allotment")}
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 {THEME}<link rel="stylesheet" href="/ipo/page.css?v={chrome['v']}"></head>
@@ -759,6 +762,94 @@ $('mb').onclick=()=>{const o=$('side').classList.toggle('open');$('mb').textCont
 document.querySelectorAll('.cal [hidden]').forEach(e=>e.hidden=false);draw()})()"""
 
 
+def dates_card(kept, title):
+    """Share picture for a list page: the steps of the next IPO to open"""
+    today = dt.datetime.now(IST).date().isoformat()
+    full = [r for r in kept.values() if r.get("open") and r.get("close")]
+    r = min((r for r in full if r["open"] >= today), key=lambda r: (r["open"], r["name"]), default=None) or max(full, key=lambda r: (r["open"], r["name"]))
+    steps = [(r["open"], "Opens"), (r["close"], "Closes")] + [(r[k], n) for k, n in (("allot", "Allotment"), ("list", "Listing")) if r.get(k)]
+    if (dt.date.fromisoformat(r["close"]) - dt.date.fromisoformat(r["open"])).days > 1:
+        steps.insert(1, ((dt.date.fromisoformat(r["open"]) + dt.timedelta(days=1)).isoformat(), "Open"))
+    boxes = "".join(f"<section><b>{day(d, '%-d')}</b><small>{day(d, '%b')}</small><p>{n}</p></section>" for d, n in steps)
+    return ("<!DOCTYPE html><meta charset=utf-8><style>*{margin:0;padding:0;box-sizing:border-box}"
+            "body{width:1200px;height:630px;overflow:hidden;background:#fff;color:#14161a;font-family:'Helvetica Neue','DejaVu Sans',sans-serif}"
+            "main{padding:70px}header{font-size:40px;font-weight:700}header i{font-style:normal;color:#12b76a}h1{font-size:72px;margin:50px 0 30px}"
+            "div{display:flex;gap:18px}section{flex:1;border:3px solid #12b76a;border-radius:16px;text-align:center;padding:22px 0}"
+            "b{font-size:60px}small{display:block;font-size:24px;color:#586159}p{font-size:26px;margin-top:10px}</style>"
+            f"<main><header><i>&#9650;</i> ipovise</header><h1>{title}</h1><div>{boxes}</div></main>")
+
+
+def picture(chrome, name):
+    shot = chrome["cards"].get(name)
+    if not shot:
+        return f'<meta property="og:image" content="{SITE}/apple-touch-icon.png">'
+    return (f'<meta property="og:image" content="{shot}"><meta property="og:image:width" content="1200">'
+            '<meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">')
+
+
+LIST_JS = """(()=>{const t=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});let board='';
+const draw=()=>{document.querySelectorAll('.ls').forEach(s=>{let n=0;s.querySelectorAll('.lr[data-o]').forEach(r=>{r.hidden=(s.dataset.soon&&r.dataset.o<=t)||(board&&r.dataset.b!==board);if(!r.hidden)n++});s.querySelector('.lr.lh').hidden=!n;s.querySelector('.none').hidden=!!n});
+document.querySelectorAll('[data-board]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.board===board))};
+document.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{board=b.dataset.board;draw()});
+document.querySelectorAll('[data-mode]').forEach(b=>{const set=()=>document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===document.documentElement.dataset.theme));
+b.addEventListener('click',()=>{document.documentElement.dataset.theme=b.dataset.mode;try{localStorage.setItem('ipowise.theme',b.dataset.mode)}catch(e){}set()});set()});draw()})()"""
+
+LIST_CSS = """.lt{display:flex;gap:6px;margin:12px 0}.ls h2{margin:22px 0 4px;font-size:18px}.lr{display:grid;grid-template-columns:minmax(0,1fr) 56px 82px 74px;gap:8px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.lr[hidden]{display:none}.lr.lh{color:var(--mute);font-size:12px}.lr a{font-weight:600;font-size:14px;text-decoration:none}.lr i{font-style:normal;font-size:10px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:6px;white-space:nowrap}
+@media(min-width:700px){.lr{grid-template-columns:minmax(0,1fr) 120px 160px 140px;font-size:15px}}"""
+
+
+def list_page(kept, chrome, key):
+    """/ipo/upcoming/ and /ipo/sme/: a short table of IPOs"""
+    today = dt.datetime.now(IST).date().isoformat()
+
+    def table(sid, label, rows, soon=False):
+        def row(r):
+            plan, price, low = lot_plan(r), r.get("price"), r.get("low")
+            band = (f"{money(low)} to {inr(price)}" if low and low < price else money(price)) if price else dash("Price not announced yet")
+            need = money(plan[0] * plan[1]) if plan else dash("Price or lot size not announced yet")
+            board = "sme" if r.get("sme") else "main"
+            return (f'<div class="lr" data-o="{r["open"]}" data-b="{board}"><div><a href="/ipo/{r["slug"]}/">{esc(r["name"])}</a>'
+                    f'<i>{"SME" if r.get("sme") else "Mainboard"}</i></div><div>{day(r["open"])}</div><div>{band}</div><div>{need}</div></div>')
+        return (f'<section class="ls" id="{sid}"{" data-soon=1" if soon else ""}>' + (f"<h2>{label}</h2>" if label else "")
+                + '<div class="lr lh"><div>IPO</div><div>Opens</div><div>Price</div><div>Minimum</div></div>' + "".join(map(row, rows))
+                + f'<p class="small none"{" hidden" if rows else ""}>Nothing to show here right now. <a href="/">See all IPOs</a></p></section>')
+
+    soonest = lambda rows: sorted(rows, key=lambda r: (r["open"], r["name"]))
+    newest = lambda rows: sorted(rows, key=lambda r: (r["open"], r["name"]), reverse=True)
+    if key == "upcoming":
+        h1, title = "Upcoming IPOs", "Upcoming IPOs in India: dates and price | ipovise"
+        desc = "Upcoming IPOs in India: mainboard and SME issues opening soon, with opening date, price band and the minimum amount needed to apply."
+        intro = "Mainboard and SME IPOs opening soon."
+        body = ('<div class="lt" role="group" aria-label="Board"><button data-board="">All</button><button data-board="main">Mainboard</button><button data-board="sme">SME</button></div>'
+                + table("soon", "", soonest(r for r in kept.values() if r["open"] > today), True))
+    else:
+        sme = [r for r in kept.values() if r.get("sme")]
+        h1, title = "SME IPOs", "SME IPO list: open, upcoming and recent | ipovise"
+        desc = "SME IPO list for India: issues open now, coming next and recently closed, with opening date, price and the minimum amount to apply."
+        intro = "Small company IPOs. The minimum amount is much higher than for mainboard IPOs."
+        body = (table("now", "Open and upcoming", soonest(r for r in sme if r["close"] >= today))
+                + table("past", "Recently closed", newest(r for r in sme if r["close"] < today)[:20]))
+    here = f"{SITE}/ipo/{key}/"
+    crumb = ld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"}, {"@type": "ListItem", "position": 2, "name": h1, "item": here}]})
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
+<meta name="description" content="{desc}"><link rel="canonical" href="{here}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{here}">{picture(chrome, key)}
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+{crumb}
+{THEME}<link rel="stylesheet" href="/ipo/page.css?v={chrome['v']}"><style>{LIST_CSS}</style></head>
+<body><main>
+<header><a class="brand" href="/">{chrome['logo']}</a><div class="right"><a href="/">All IPOs</a><div class="mode" role="group" aria-label="Page colours"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div></div></header>
+<h1>{h1}</h1><p class="small">{intro}</p>
+{body}
+<p class="stamp asof">Figures come from the stock exchange and can change. Check the prospectus before applying.</p>
+</main>{FOOTER}<script>{LIST_JS}</script></body></html>
+"""
+
+
 def calendar(kept, chrome):
     """One page: opening, closing, allotment and listing dates, by day or as a timeline"""
     today = dt.datetime.now(IST).date().isoformat()
@@ -777,7 +868,7 @@ def calendar(kept, chrome):
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
 <meta name="description" content="{desc}"><link rel="canonical" href="{here}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{here}"><meta property="og:image" content="{SITE}/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{here}">{picture(chrome, "calendar")}
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 {THEME}<link rel="stylesheet" href="/ipo/page.css?v={chrome['v']}"></head>
@@ -824,6 +915,9 @@ def main():
               "share": lambda r: share_image(r, out / r["slug"]),
               "v": format(sum((i + 1) * ord(ch) for i, ch in enumerate(css + JS)) % 16 ** 8, "x")}
     (out / "page.css").write_text(css)
+    (out / "share").mkdir(exist_ok=True)
+    chrome["cards"] = {name: draw(dates_card(kept, title), out / "share", name) for name, title in (
+        ("home", "IPO list India"), ("allotment", "IPO allotment status"), ("calendar", "IPO calendar"), ("upcoming", "Upcoming IPOs"), ("sme", "SME IPOs"))}
     (out / "page.js").write_text(JS)
     for s, r in kept.items():
         (out / s).mkdir(exist_ok=True)
@@ -834,10 +928,14 @@ def main():
     (out / "calendar" / "index.html").write_text(calendar(kept, chrome))
     (out / "allotment").mkdir(exist_ok=True)
     (out / "allotment" / "index.html").write_text(allotment(kept, companies, chrome))
+    for key in ("upcoming", "sme"):
+        (out / key).mkdir(exist_ok=True)
+        (out / key / "index.html").write_text(list_page(kept, chrome, key))
     store.write_text(json.dumps(kept, ensure_ascii=False, indent=0, sort_keys=True) + "\n")
     (out / "pages.json").write_text(json.dumps(links, separators=(",", ":"), sort_keys=True))
-    (ROOT / "index.html").write_text(re.sub(r"<!--list-->.*?<!--/list-->", lambda _: f"<!--list-->{home_list(kept)}<!--/list-->", HOME, flags=re.S))
-    urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/calculator/", f"{SITE}/ipo/allotment/", f"{SITE}/ipo/calendar/"] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
+    home = re.sub(r"<!--list-->.*?<!--/list-->", lambda _: f"<!--list-->{home_list(kept)}<!--/list-->", HOME, flags=re.S)
+    (ROOT / "index.html").write_text(re.sub(r'<meta property="og:image".*', lambda _: picture(chrome, "home"), home, count=1))
+    urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/calculator/", f"{SITE}/ipo/allotment/", f"{SITE}/ipo/calendar/", f"{SITE}/ipo/upcoming/", f"{SITE}/ipo/sme/"] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
     changed = lastmod(urls)
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                       + "".join(f"<url><loc>{u}</loc><lastmod>{changed[u]}</lastmod></url>" for u in urls) + "</urlset>\n")
