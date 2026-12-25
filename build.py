@@ -292,6 +292,14 @@ def review_desc(r):
             + ". Business, profits, use of money and risks.")
 
 
+def checked(r):
+    """Says how fresh a review's figures are and where they come from"""
+    at = dt.datetime.fromisoformat(r["at"]).strftime("%-d %B %Y, %-I:%M %p")
+    return (f'<p class="wrap small src">Exchange figures last updated {at}. How we check: price, dates and demand come from the '
+            "stock exchange; business, profit and risk details come from the company's prospectus. Reviews are prepared "
+            "with software help, so please confirm important figures in the prospectus.</p>")
+
+
 def review_page(html, r, slug_):
     """Adds the long review in reviews/<slug>.json + .html. Edit those files to change it; "published": false hides it."""
     meta_file = ROOT / "reviews" / f"{slug_}.json"
@@ -332,7 +340,7 @@ def review_page(html, r, slug_):
         if not depth:
             end = html.index('<div class="now">') + m.end()
             break
-    html = html[:end] + f'</div>{chapters}<p class="wrap small src">{SOURCE}</p><div class="morelive">' + html[end:]
+    html = html[:end] + f'</div>{chapters}<p class="wrap small src">{SOURCE}</p>{checked(r)}<div class="morelive">' + html[end:]
     html = html.replace("</main>", "</div><div id=\"tip\" role=\"tooltip\"></div></main>", 1)
     return after_listing(html.replace("</body>", '<script src="/ipo/review.js"></script></body>', 1), r)
 
