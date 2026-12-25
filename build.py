@@ -8,6 +8,9 @@ import hashlib
 import html
 import json
 import re
+import shutil
+import subprocess
+import tempfile
 import sys
 import urllib.parse
 import urllib.request
@@ -345,6 +348,50 @@ def review_page(html, r, slug_):
     return after_listing(html.replace("</body>", '<script src="/ipo/review.js"></script></body>', 1), r)
 
 
+def share_card(r):
+    """The picture that shows when an IPO link is shared, as a 1200 x 630 page"""
+    plan, price, low = lot_plan(r), r.get("price"), r.get("low")
+    band = (f"{money(low)} to {money(price)}" if low and price and low < price else money(price)) if price else "Not yet"
+    cells = (("Price", band), ("Minimum amount", money(plan[0] * plan[1]) if plan else "Not yet"),
+             ("Opens", day(r["open"])), ("Closes", day(r["close"])))
+    sub = ("SME" if r.get("sme") else "Mainboard") + " IPO" + (f" · {r['sector']}" if r.get("sector") else "")
+    size = 76 if len(r["name"]) <= 24 else 60
+    return ("<!DOCTYPE html><meta charset=utf-8><style>*{margin:0;padding:0;box-sizing:border-box}"
+            "body{width:1200px;height:630px;overflow:hidden;background:#141517;color:#fff;font-family:'Helvetica Neue','DejaVu Sans',sans-serif}"
+            f"main{{width:1200px;height:630px;padding:60px;position:relative}}h1{{font-size:{size}px;line-height:1.1}}"
+            "p{font-size:30px;color:#3ddc84;margin:18px 0 50px}div{display:flex;gap:26px}section{flex:1;border-top:5px solid #3ddc84;padding-top:18px}"
+            "small{display:block;font-size:24px;color:#a0a2a8;margin-bottom:8px}b{font-size:40px}"
+            "footer{position:absolute;right:60px;bottom:40px;font-size:30px;font-weight:700;color:#3ddc84}</style>"
+            f"<main><h1>{esc(r['name'])} IPO</h1><p>{esc(sub)}</p><div>"
+            + "".join(f"<section><small>{k}</small><b>{v}</b></section>" for k, v in cells)
+            + "</div><footer>ipovise.in</footer></main>")
+
+
+def share_image(r, folder):
+    """Draws share.png when its figures change. Without Chrome the old picture, or the logo, is used."""
+    card = share_card(r)
+    mark = hashlib.sha1(card.encode()).hexdigest()[:10]
+    png, seen = folder / "share.png", folder / "share.txt"
+    if not (png.exists() and seen.exists() and seen.read_text() == mark):
+        chrome = next((c for c in (shutil.which("google-chrome"), "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+                       if c and Path(c).exists()), None)
+        if chrome:
+            with tempfile.TemporaryDirectory() as tmp:
+                src, out = Path(tmp) / "card.html", Path(tmp) / "share.png"
+                src.write_text(card)
+                try:
+                    subprocess.run([chrome, "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+                                    "--window-size=1200,630", f"--screenshot={out}", src.as_uri()], capture_output=True, timeout=60)
+                except subprocess.TimeoutExpired:
+                    pass
+                if out.exists():
+                    png.write_bytes(out.read_bytes())
+                    seen.write_text(mark)
+    if not png.exists():
+        return None
+    return f"{SITE}/ipo/{r['slug']}/share.png?v={seen.read_text()}"
+
+
 def page(r, co, chrome):
     name, sme = r["name"], r.get("sme")
     o, c, a, l = r["open"], r["close"], r.get("allot"), r.get("list")
@@ -447,10 +494,13 @@ def page(r, co, chrome):
     send = ('<div class="send"><span>Share this IPO</span>'
             + link(f"https://wa.me/?text={q_url(note + ' ' + here)}", "WhatsApp")
             + link(f"https://t.me/share/url?url={q_url(here)}&text={q_url(note)}", "Telegram") + "</div>")
+    shot = chrome["share"](r)
+    picture = (f'<meta property="og:image" content="{shot}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
+               if shot else f'<meta property="og:image" content="{SITE}/apple-touch-icon.png">')
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}"><link rel="canonical" href="{here}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{here}"><meta property="og:image" content="{SITE}/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{here}">{picture}
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 {crumbs(name, here)}
@@ -498,6 +548,7 @@ def main():
     css = HOME[HOME.index("<style>") + 7:HOME.index("</style>")] + EXTRA
     chrome = {"logo": re.search(r"LOGO='(<svg.*?</svg>)'", HOME, re.S).group(1),
               "more": lambda r: others(r, kept),
+              "share": lambda r: share_image(r, out / r["slug"]),
               "v": format(sum((i + 1) * ord(ch) for i, ch in enumerate(css + JS)) % 16 ** 8, "x")}
     (out / "page.css").write_text(css)
     (out / "page.js").write_text(JS)
