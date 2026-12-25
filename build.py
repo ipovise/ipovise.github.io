@@ -147,7 +147,7 @@ def home_list(kept):
     items = "".join(f'<li><a href="/ipo/{r["slug"]}/">{esc(r["name"])} IPO</a><small>{"SME" if r.get("sme") else "Mainboard"}, '
                     f'opens {day(r["open"], "%-d %b %Y")}, closes {day(r["close"], "%-d %b %Y")}</small></li>' for r in rows)
     return ('<h1 class="hh">IPO list India<span>: mainboard and SME IPO dates, price and lot size</span></h1>'
-            f'<p class="small" id="load">Loading the latest figures…</p><ul class="plain">{items}</ul>')
+            f'<p class="small" id="load"></p><ul class="plain">{items}</ul>')
 
 
 def page_title(name):
@@ -368,6 +368,7 @@ def review_page(html, r, slug_):
     html = html.replace(JOIN + "\n", "", 1)                     # the review's cover has its own
     html = re.sub(r'<nav class="toc"[^>]*>.*?</nav>\n?', "", html, count=1, flags=re.S)
     html = html.replace('<div class="now">', f'{cover}<nav class="chips" aria-label="Page sections">{chips}</nav><div class="after"><div class="now">', 1)
+    html = html.replace("<h2>What the company does</h2>", "<h2>Company details</h2>", 1)   # the review has that heading
     depth = 0                                  # find where the live status box closes
     for m in re.finditer(r"<div\b|</div>", html[html.index('<div class="now">'):]):
         depth += -1 if m.group() == "</div>" else 1
@@ -883,6 +884,12 @@ def calendar(kept, chrome):
 """
 
 
+# GitHub Pages cannot redirect, so /ipo/ sends the visitor on with a tag
+TO_HOME = ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>IPO list | ipovise</title>'
+           f'<link rel="canonical" href="{SITE}/"><meta http-equiv="refresh" content="0; url=/"></head>'
+           '<body><a href="/">All IPOs</a></body></html>\n')
+
+
 def main():
     if len(sys.argv) > 1:
         feed = json.loads(Path(sys.argv[1]).read_text())
@@ -919,6 +926,7 @@ def main():
     chrome["cards"] = {name: draw(dates_card(kept, title), out / "share", name) for name, title in (
         ("home", "IPO list India"), ("allotment", "IPO allotment status"), ("calendar", "IPO calendar"), ("upcoming", "Upcoming IPOs"), ("sme", "SME IPOs"))}
     (out / "page.js").write_text(JS)
+    (out / "index.html").write_text(TO_HOME)
     for s, r in kept.items():
         (out / s).mkdir(exist_ok=True)
         (out / s / "index.html").write_text(review_page(page(r, companies.get(s, {}), chrome), r, s))

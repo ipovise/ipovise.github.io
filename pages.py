@@ -76,11 +76,16 @@ def render(key, logo, v):
     title, sub, points = PAGES[key]
     meta = '<meta name="robots" content="noindex">' if key == "404" else f'<link rel="canonical" href="{build.SITE}/{key}/">'
     items = "".join(f"<li><b>{i:02d}</b><h2>{t}</h2><p>{p}</p></li>" for i, (t, p) in enumerate(points, 1))
+    share = "" if key == "404" else (
+        f'<meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="{title} | ipovise">'
+        f'<meta property="og:description" content="{SEO[key]}"><meta property="og:url" content="{build.SITE}/{key}/">'
+        f'<meta property="og:image" content="{build.SITE}/ipo/share/home.png"><meta property="og:image:width" content="1200">'
+        '<meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">\n')
     stamp = f'<p class="stamp">Last updated {UPDATED}</p>' if key in ("disclaimer", "privacy", "terms") else ""
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | ipovise</title>
 <meta name="description" content="{SEO.get(key, sub + '.')}">{meta}
-<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+{share}<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 {build.THEME}<link rel="stylesheet" href="/ipo/page.css?v={v}"><style>{STYLE}</style></head>
 <body><main>
