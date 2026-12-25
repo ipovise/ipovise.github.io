@@ -42,7 +42,7 @@ html{scroll-behavior:smooth}.c{scroll-margin-top:12px;padding:18px}.c h2{color:v
 .money{text-align:center;padding:26px 18px}.money .amt{font:600 clamp(32px,11vw,46px)/1.15 var(--mono)}.step{display:flex;gap:14px;justify-content:center;align-items:center;margin:14px 0}.step button{width:48px;height:48px;font-size:22px}.step input{width:70px;height:48px;text-align:center;font:600 20px var(--mono);border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 .nums .kv dd{white-space:nowrap;flex:none}.calc label{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}.calc select{width:100%;max-width:420px;height:48px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:0 10px}.calc .err{color:#c0392b;font-weight:600;min-height:1.4em}:root[data-theme=dark] .calc .err{color:#ff8a7a}
 .scroll{overflow-x:auto}table.quota{display:table!important;width:100%;margin:0;border-collapse:collapse;border-spacing:0;font-size:14px}table.quota thead{display:table-header-group!important}table.quota tbody{display:table-row-group!important}table.quota tr{display:table-row!important;background:none;border:0;margin:0;padding:0}table.quota th,table.quota td{display:table-cell!important;width:auto;margin:0;padding:8px 4px;background:none!important;border-radius:0;border-bottom:1px solid #8883;text-align:right;vertical-align:top;font-family:var(--body);font-size:inherit}table.quota th:first-child{text-align:left}table.quota small{display:block;font-weight:400;opacity:.65}table.quota thead th{font-size:12px;opacity:.65}table.quota .sm th{padding-left:16px;font-weight:400}table.quota .sm td{opacity:.7}table.quota .tot *{font-weight:700}table.quota td{white-space:nowrap}table.quota td::before{content:none!important}@media(max-width:480px){table.quota{font-size:12px}}
-.more{margin-top:14px}.more ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 18px}.more li{border-top:1px solid var(--line);padding:10px 0;min-width:0}.more li a{font-weight:600;overflow-wrap:anywhere}.more li small{display:block;color:var(--mute);font-size:12px}.more p{margin-top:12px}.more p a{text-decoration:underline}
+.more{margin-top:14px}.more ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 18px}.more li{border-top:1px solid var(--line);padding:10px 0;min-width:0}.more li a{font-weight:600;overflow-wrap:anywhere}.more li small{display:block;color:var(--mute);font-size:12px}.more p{margin-top:12px}.more p a{text-decoration:underline}.asof a{text-decoration:underline}
 #c p{margin:0 0 12px}#c a,#a a{text-decoration:underline}#f details{border-top:1px solid #8883;padding:10px 0}#f summary{cursor:pointer;font-weight:600}#f p{margin:8px 0 0}.asof{margin-top:24px}
 .al .go,.al a.go{display:inline-block;background:var(--accent);color:var(--on);border-radius:8px;padding:12px 20px;font-weight:600;text-decoration:none;white-space:nowrap}.al a.go.sm{padding:9px 14px;font-size:14px}.al ol{margin:10px 0;padding-left:20px}.al .pan a,.al .c>p a{text-decoration:underline}
 .cal{--co:#0b6b45;--cob:#dcefe4;--cc:#b4372d;--ccb:#f8e1de;--ca:#8a5600;--cab:#f8ecd2;--cl:#2b5ea8;--clb:#e0e9f7}:root[data-theme=dark] .cal{--co:#7fd6a8;--cob:#16301f;--cc:#ff8a80;--ccb:#3a1c19;--ca:#ffc857;--cab:#33280f;--cl:#8fb6f5;--clb:#172540}
@@ -88,6 +88,7 @@ THEME = """<script>let T;try{T=localStorage.getItem('ipowise.theme')}catch(e){}
 document.documentElement.dataset.theme=T||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')</script>"""
 
 
+HELP = "https://t.me/marketmiint?direct"
 JOIN = '<a class="tg" href="https://t.me/marketmiintipo" target="_blank" rel="noopener">Get IPO alerts on Telegram</a>'
 
 
@@ -163,6 +164,14 @@ def crumbs(name, here):
         {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
         {"@type": "ListItem", "position": 2, "name": f"{short(name)} IPO", "item": here}]}
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
+
+
+def ld(data):
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
+
+
+def stamp_time(at):
+    return dt.datetime.fromisoformat(at).strftime("%-d %B %Y, %-I:%M %p")
 
 
 def lot_plan(r):
@@ -542,12 +551,15 @@ def page(r, co, chrome):
         company.insert(2, ("Market maker", esc(short(co["maker"]))))
     intro = f"<p>{esc(co['about'])}</p>" if co.get("about") else '<p class="stamp">A short description of the company has not been added yet.</p>'
     section("c", "Company", "What the company does", intro + kv(company))
-    faq = [("What is the last time to apply?", f"{day(c, '%-d %B %Y')}. The UPI request must be approved by 5:00 PM that day.")]
+    ipo, today_ = f"{name} IPO", dt.datetime.now(IST).date().isoformat()
+    faq = [(f"When does the {ipo} open and close?", f"It {'opens' if today_ < o else 'opened'} on {day(o, '%-d %B %Y')} and {'closes' if today_ <= c else 'closed'} on {day(c, '%-d %B %Y')}. The UPI request must be approved by 5:00 PM on the closing day.")]
+    if band:
+        faq.append((f"What is the price of the {ipo}?", f"{band} a share" + (f", in lots of {inr(lot)} shares." if lot else ".")))
     if plan:
-        faq.append(("What is the least money needed?", f"{money(plan[0] * plan[1])}, which is {plan[1]} lot{'s' if plan[1] > 1 else ''} of {inr(lot)} shares at {money(price)}."))
-    faq.append(("When will I know if I got shares?", f"Allotment {'was' if listed else 'is expected on'} {day(a, '%-d %B %Y')}. Check it on the registrar's page using your PAN." if a else "The allotment date is not announced yet."))
-    faq.append(("When do the shares start trading?", f"{'Shares started trading' if listed else 'Listing is expected'} on {day(l, '%-d %B %Y')}." if l else "The listing date is not announced yet."))
-    section("f", "Questions", "Common questions", "".join(f"<details><summary>{q_}</summary><p>{a_}</p></details>" for q_, a_ in faq))
+        faq.append((f"What is the minimum amount for the {ipo}?", f"{money(plan[0] * plan[1])}, which is {plan[1]} lot{'s' if plan[1] > 1 else ''} of {inr(lot)} shares at {money(price)}."))
+    faq.append((f"When is the {ipo} allotment?", f"Allotment {'was due' if a < today_ else 'is expected'} on {day(a, '%-d %B %Y')}. Check it on the registrar's page using your PAN." if a else "The allotment date is not announced yet."))
+    faq.append((f"When is the {ipo} listing date?", f"{'Shares started trading' if listed else 'Listing is expected'} on {day(l, '%-d %B %Y')}." if l else "The listing date is not announced yet."))
+    section("f", "Questions", "Common questions", "".join(f"<details><summary>{esc(q_)}</summary><p>{esc(a_)}</p></details>" for q_, a_ in faq))
 
     title = page_title(name)
     desc = f"{name} IPO {'(SME) ' if sme else ''}opens {day(o, '%-d %b %Y')}, closes {day(c, '%-d %b %Y')}. " + (f"Price {band}. " if band else "") + "Quota, subscription, allotment and listing dates."
@@ -570,6 +582,9 @@ def page(r, co, chrome):
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 {crumbs(name, here)}
+{ld({"@context": "https://schema.org", "@type": "FAQPage", "url": here, "name": f"{name} IPO", "dateModified": r["at"],
+     "publisher": {"@type": "Organization", "name": "ipovise", "url": f"{SITE}/"},
+     "mainEntity": [{"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in faq]})}
 {THEME}<link rel="stylesheet" href="/ipo/page.css?v={chrome['v']}"></head>
 <body {" ".join(f'data-{k}="{v}"' for k, v in data.items())}><main>
 <header><a class="brand" href="/">{chrome['logo']}</a><div class="right"><a href="/">All IPOs</a><div class="mode" role="group" aria-label="Page colours"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div></div></header>
@@ -581,7 +596,7 @@ def page(r, co, chrome):
 <div class="strip">{"".join(f"<div><span>{k}</span><b>{v}</b></div>" for k, v in strip)}</div>
 <div class="one">{money_box}{"".join(sections)}</div>
 {chrome["more"](r)}
-<p class="stamp asof">Figures come from the stock exchange unless a note says otherwise. Check the prospectus before applying.</p>
+<p class="stamp asof">Figures come from the stock exchange unless a note says otherwise. Figures last changed {stamp_time(r["at"])} IST. Check the prospectus before applying. {link(HELP, "Report a wrong figure")} (send the IPO name and the correct figure).</p>
 </main>{FOOTER}<script src="/ipo/page.js?v={chrome['v']}"></script></body></html>
 """
 
