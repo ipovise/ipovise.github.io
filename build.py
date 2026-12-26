@@ -89,7 +89,7 @@ document.documentElement.dataset.theme=T||(matchMedia('(prefers-color-scheme:dar
 
 
 HELP = "https://t.me/marketmiint?direct"
-JOIN = '<a class="tg" href="https://t.me/marketmiintipo" target="_blank" rel="noopener">Get IPO alerts on Telegram</a>'
+JOIN = '<a class="tg" href="/telegram/" target="_blank" rel="noopener">Get IPO alerts on Telegram</a>'
 
 
 def esc(s):
