@@ -6,8 +6,12 @@ Daily check. Search results come from a US-based web search, not Google India: a
 | Date | Pages OK/total | Problems | Reviews | Upcoming without review | Queries where ipovise appeared |
 |---|---|---|---|---|---|
 | 2026-12-25 | 48/48 (repository files; live site not reachable from the checker) | None found in files | 11 (41 IPO pages) | 0 of 5 | 0 of 8 |
+| 2026-12-26 | 53/53 (repository files; live site blocked for the checker) | None found in files | 11 (41 IPO pages) | 0 of 5 | 0 of 8 |
 
 ## Queries used on 2026-12-25
 Oswal Cables IPO date; Transline Technologies IPO price lot size; Conceptia Technologies IPO review; Utazzo Services IPO date; Shriram Food Industry IPO price lot size; Oswal Cables IPO review; upcoming SME IPO India; ipovise.
 
 Sites seen often: chittorgarh.com, zerodha.com, groww.in, kotakneo.com, 5paisa.com, ipoji.com, bajajfinserv.in.
+
+## Queries used on 2026-12-26
+Same 8 queries as 2026-12-25.
