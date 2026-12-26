@@ -25,8 +25,10 @@ PAGES = {
     "about": ("About ipovise", "What this site is and where its figures come from", [
         ("One list of IPOs", "ipovise shows mainboard and SME IPOs in India: when they open and close, the price, the lot size, how much they are asked for, allotment and listing."),
         ("Where the figures come from", "Dates, price, lot size, quota and subscription come from the stock exchange. They are refreshed about every two hours from 6 AM to 10 PM India time. Company details the exchange does not publish are added by hand."),
+        ("How reviews are made", "Reviews are written for upcoming IPOs, so not every IPO has one. Business, profit, use of money and risk details come from the company's prospectus. Reviews are prepared with software help, so please confirm important figures in the prospectus."),
+        ("Found a wrong figure?", f"Tell us on the {a('/contact/', 'Contact page')}. Please name the IPO and the figure. We never ask for your UPI PIN, OTP or password."),
         ("Free to use", "Everything on ipovise is free to read. There is no sign-up and no paid section."),
-        ("No recommendations", "ipovise does not tell you to apply for or avoid any IPO. It puts the figures in one place so you can decide."),
+        ("No recommendations", "ipovise does not tell you to apply for or avoid any IPO. It puts the figures in one place so you can decide. ipovise is not SEBI registered. " + a('/disclaimer/', 'Read the disclaimer') + "."),
     ]),
     "how-to-apply": ("How to apply for an IPO", "From application to listing, in five steps", [
         ("What you need", "A PAN, a demat account with a broker, and a bank account with UPI in your own name."),
