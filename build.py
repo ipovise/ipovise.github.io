@@ -946,6 +946,37 @@ TO_HOME = ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>
            '<body><a href="/">All IPOs</a></body></html>\n')
 
 
+def llms(kept):
+    """llms.txt: a short plain guide to the site for AI tools. A new review is added to it by itself."""
+    def line(label, path, what):
+        return f"- [{label}]({SITE}/{path}): {what}\n"
+    pages = (("All IPOs", "", "Every mainboard and SME IPO with opening and closing dates and price"),
+             ("Upcoming IPOs", "ipo/upcoming/", "IPOs opening soon, with price and minimum amount to apply"),
+             ("SME IPOs", "ipo/sme/", "SME issues open now, coming next and recently closed"),
+             ("IPO calendar", "ipo/calendar/", "Open, close, allotment and listing dates day by day"),
+             ("Allotment status", "ipo/allotment/", "Allotment date, registrar and official checking page"),
+             ("Lot size calculator", "ipo/calculator/", "Money needed for the number of lots you pick"))
+    helps = (("How to apply", "how-to-apply/", "Applying for an IPO with UPI in five steps"),
+             ("About", "about/", "What ipovise is and where its figures come from"),
+             ("Disclaimer", "disclaimer/", "Not SEBI registered, gives no advice"),
+             ("Contact", "contact/", "Report a wrong figure on Telegram"))
+    reviews = ""
+    for s, r in sorted(kept.items()):
+        meta = ROOT / "reviews" / f"{s}.json"
+        if meta.exists() and json.loads(meta.read_text()).get("published"):
+            reviews += line(f"{short(r['name'])} IPO review", f"ipo/{s}/", "Dates, price, business, profits, use of money and risks")
+    return ("# ipovise\n\n> A free list of mainboard and SME IPOs in India: dates, price, lot size, subscription, allotment and listing.\n"
+            "\n## Facts about the figures\n\n"
+            "- Dates, price, lot size, quota and subscription come from the stock exchange\n"
+            "- Refreshed about every two hours from 6 AM to 10 PM India time\n"
+            "- Company details the exchange does not publish are added by hand\n"
+            "- Free to read, with no sign-up\n"
+            "- Not SEBI registered. It does not tell anyone to apply for or avoid an IPO\n"
+            "\n## Main pages\n\n" + "".join(line(*p) for p in pages)
+            + "\n## Help\n\n" + "".join(line(*p) for p in helps)
+            + ("\n## IPO reviews\n\n" + reviews if reviews else ""))
+
+
 def main():
     if len(sys.argv) > 1:
         feed = json.loads(Path(sys.argv[1]).read_text())
@@ -999,6 +1030,7 @@ def main():
     (out / "pages.json").write_text(json.dumps(links, separators=(",", ":"), sort_keys=True))
     home = re.sub(r"<!--list-->.*?<!--/list-->", lambda _: f"<!--list-->{home_list(kept)}<!--/list-->", HOME, flags=re.S)
     (ROOT / "index.html").write_text(re.sub(r'<meta property="og:image".*', lambda _: picture(chrome, "home"), home, count=1))
+    (ROOT / "llms.txt").write_text(llms(kept))
     urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/calculator/", f"{SITE}/ipo/allotment/", f"{SITE}/ipo/calendar/", f"{SITE}/ipo/upcoming/", f"{SITE}/ipo/sme/"] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
     changed = lastmod(urls)
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'

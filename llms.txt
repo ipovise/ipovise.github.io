@@ -1,0 +1,41 @@
+# ipovise
+
+> A free list of mainboard and SME IPOs in India: dates, price, lot size, subscription, allotment and listing.
+
+## Facts about the figures
+
+- Dates, price, lot size, quota and subscription come from the stock exchange
+- Refreshed about every two hours from 6 AM to 10 PM India time
+- Company details the exchange does not publish are added by hand
+- Free to read, with no sign-up
+- Not SEBI registered. It does not tell anyone to apply for or avoid an IPO
+
+## Main pages
+
+- [All IPOs](https://ipovise.in/): Every mainboard and SME IPO with opening and closing dates and price
+- [Upcoming IPOs](https://ipovise.in/ipo/upcoming/): IPOs opening soon, with price and minimum amount to apply
+- [SME IPOs](https://ipovise.in/ipo/sme/): SME issues open now, coming next and recently closed
+- [IPO calendar](https://ipovise.in/ipo/calendar/): Open, close, allotment and listing dates day by day
+- [Allotment status](https://ipovise.in/ipo/allotment/): Allotment date, registrar and official checking page
+- [Lot size calculator](https://ipovise.in/ipo/calculator/): Money needed for the number of lots you pick
+
+## Help
+
+- [How to apply](https://ipovise.in/how-to-apply/): Applying for an IPO with UPI in five steps
+- [About](https://ipovise.in/about/): What ipovise is and where its figures come from
+- [Disclaimer](https://ipovise.in/disclaimer/): Not SEBI registered, gives no advice
+- [Contact](https://ipovise.in/contact/): Report a wrong figure on Telegram
+
+## IPO reviews
+
+- [Conceptia Technologies IPO review](https://ipovise.in/ipo/conceptia-technologies/): Dates, price, business, profits, use of money and risks
+- [Ecofuel Systems India IPO review](https://ipovise.in/ipo/ecofuel-systems-india/): Dates, price, business, profits, use of money and risks
+- [Krishna Buildspace IPO review](https://ipovise.in/ipo/krishna-buildspace/): Dates, price, business, profits, use of money and risks
+- [Maharaja Polyfab IPO review](https://ipovise.in/ipo/maharaja-polyfab/): Dates, price, business, profits, use of money and risks
+- [Neptune Holidays IPO review](https://ipovise.in/ipo/neptune-holidays/): Dates, price, business, profits, use of money and risks
+- [Oswal Cables IPO review](https://ipovise.in/ipo/oswal-cables/): Dates, price, business, profits, use of money and risks
+- [Sagar Defence Engineering IPO review](https://ipovise.in/ipo/sagar-defence-engineering/): Dates, price, business, profits, use of money and risks
+- [Shriram Food Industry IPO review](https://ipovise.in/ipo/shriram-food-industry/): Dates, price, business, profits, use of money and risks
+- [Supreet Chemicals IPO review](https://ipovise.in/ipo/supreet-chemicals/): Dates, price, business, profits, use of money and risks
+- [Transline Technologies IPO review](https://ipovise.in/ipo/transline-technologies/): Dates, price, business, profits, use of money and risks
+- [Utazzo Services IPO review](https://ipovise.in/ipo/utazzo-services/): Dates, price, business, profits, use of money and risks

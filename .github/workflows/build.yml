@@ -19,7 +19,7 @@ jobs:
         run: |
           git config user.name "Market Mint"
           git config user.email "noreply@marketmiint.invalid"
-          git add ipo sitemap.xml index.html
+          git add ipo sitemap.xml index.html llms.txt
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -m "Update IPO pages"
           git push
