@@ -106,6 +106,8 @@ def main():
         path.parent.mkdir(exist_ok=True)
         path.write_text(render(key, logo, v))
     print("wrote", len(PAGES))
+    import menu
+    menu.apply()
 
 
 if __name__ == "__main__":

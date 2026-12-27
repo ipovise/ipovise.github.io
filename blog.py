@@ -86,6 +86,8 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(post(p, logo, v))
     print("wrote blog with", len(POSTS), "post")
+    import menu
+    menu.apply()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,92 @@
+"""Adds the side menu (the C4 icon sidebar) to every page: a left column on wide screens,
+a row of links at the top on phones. Run by build.py, pages.py and blog.py after they write
+their pages, or on its own: python3 menu.py
+Each page gets the same block, so a link added here appears everywhere on the next build."""
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+
+# (group, path, label, icon); a group of None starts a new group
+LINKS = [
+    ("Markets", "/", "Home", "⌂"),
+    ("Markets", "/ipo/upcoming/", "Upcoming IPOs", "▤"),
+    ("Markets", "/ipo/sme/", "SME IPOs", "▤"),
+    ("Markets", "/ipo/calendar/", "Calendar", "▦"),
+    ("Markets", "/ipo/allotment/", "Allotment", "✓"),
+    ("Learn", "/blog/", "Blog", "✎"),
+    ("Learn", "/how-to-apply/", "How to apply", "?"),
+    ("Learn", "/about/", "About", "ⓘ"),
+    ("Tools", "/ipo/calculator/", "Lot calculator", "₹"),
+    ("Tools", "/ipo/subscription/", "Subscription status", "◎"),
+    ("Help", "/contact/", "Contact", "✉"),
+    ("Help", "/disclaimer/", "Disclaimer", "§"),
+    ("Help", "/privacy/", "Privacy", "⚿"),
+    ("Help", "/terms/", "Terms", "§"),
+]
+
+CSS = """<style id="ipomenu-css">
+.ipomenu{display:flex;gap:4px;overflow-x:auto;padding:10px 12px;border-bottom:1px solid #8883;background:inherit}
+.ipomenu a{display:flex;align-items:center;gap:8px;white-space:nowrap;padding:8px 10px;border-radius:8px;color:inherit;text-decoration:none;font-size:14px}
+.ipomenu a i{font-style:normal;width:18px;text-align:center;opacity:.8}
+.ipomenu a[aria-current=page]{background:#12b76a;color:#fff;font-weight:700}
+.ipomenu h3{display:none}
+@media(min-width:960px){
+body.hasmenu{display:grid;grid-template-columns:212px minmax(0,1fr)}
+body.hasmenu>*:not(.ipomenu):not(script):not(canvas){grid-column:2;min-width:0}
+body.hasmenu .ipomenu{grid-column:1;grid-row:1/span 100;position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;overflow-x:hidden;display:block;border-bottom:0;border-right:1px solid #8883;padding:18px 12px}
+body.hasmenu .ipomenu h3{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin:16px 8px 6px;font-weight:600}
+body.hasmenu .ipomenu h3:first-child{margin-top:0}
+body.hasmenu .ipomenu a{display:flex;margin:1px 0}
+body.hasmenu header,body.hasmenu .banner,body.hasmenu .bloghead{margin-left:0!important;margin-right:0!important}
+}
+</style>"""
+
+
+def block(current):
+    out, group = [], None
+    for g, href, label, icon in LINKS:
+        if g != group:
+            out.append(f"<h3>{g}</h3>")
+            group = g
+        aria = ' aria-current="page"' if href == current else ""
+        out.append(f'<a href="{href}"{aria}><i aria-hidden="true">{icon}</i>{label}</a>')
+    return '<aside class="ipomenu" aria-label="Site menu">' + "".join(out) + "</aside>"
+
+
+def apply_to(path, rel):
+    text = path.read_text()
+    text = re.sub(r'<style id="ipomenu-css">.*?</style>', "", text, flags=re.S)
+    text = re.sub(r'<aside class="ipomenu".*?</aside>', "", text, flags=re.S)
+    current = "/" + rel.replace("index.html", "").replace("\\", "/")
+    if current == "/404.html":
+        current = "/404"
+    text = text.replace("</head>", CSS + "</head>", 1)
+    body = re.search(r"<body[^>]*>", text)
+    if not body:
+        return False
+    tag = body.group(0)
+    if "hasmenu" not in tag:
+        if re.search(r'\sclass="', tag):
+            new = re.sub(r'(\sclass=")', r'\1hasmenu ', tag, count=1)
+        else:
+            new = tag[:-1] + ' class="hasmenu">'
+        tag = new
+    text = text[:body.start()] + tag + block(current) + text[body.end():]
+    path.write_text(text)
+    return True
+
+
+def apply():
+    n = 0
+    for path in sorted(ROOT.rglob("*.html")):
+        if ".git" in path.parts or "node_modules" in path.parts:
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        if apply_to(path, rel):
+            n += 1
+    return n
+
+
+if __name__ == "__main__":
+    print("menu on", apply(), "pages")
