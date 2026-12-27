@@ -14,7 +14,7 @@ function now(){const o=B.open,c=B.close,a=B.allot,l=B.list;let st='Closed',t,big
 if(B.open)now();
 const one=+B.one,lot=+B.lot,min=+B.min,sme=B.sme==='1',big=+B.big;
 if($('n')){const set=v=>{const n=Math.min(500,Math.max(min,Math.floor(+v)||min));$('n').value=n;$('amt').textContent='\u20b9'+(n*one).toLocaleString('en-IN');
- $('info').textContent=n+(n>1?' lots, ':' lot, ')+(n*lot).toLocaleString('en-IN')+' shares'+(B.trust==='1'?'':', '+(n*one<=200000&&!sme?'Retail':sme&&n===min?'Individual investor':n<big?'Small HNI':'Big HNI'))};
+ $('info').textContent=n+(n>1?' lots, ':' lot, ')+(n*lot).toLocaleString('en-IN')+' shares'+(B.trust==='1'?'':', '+((n*one<=200000&&!sme)||(sme&&n===min)?'Retail':n<big?'Small HNI':'Big HNI'))};
  $('less').onclick=()=>set(+$('n').value-1);$('more').onclick=()=>set(+$('n').value+1);$('n').onchange=e=>set(e.target.value)}
 addEventListener('click',e=>{const tip=e.target.closest('[data-tip]'),m=e.target.closest('[data-mode]');document.querySelector('.tip')?.remove();
  if(tip){const p=document.createElement('p');p.className='tip';p.setAttribute('role','status');p.textContent=tip.dataset.tip;document.body.append(p)}

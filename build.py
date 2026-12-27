@@ -9,6 +9,7 @@ import hashlib
 import html
 import http.client
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -77,7 +78,7 @@ function now(){const o=B.open,c=B.close,a=B.allot,l=B.list;let st='Closed',t,big
 if(B.open)now();
 const one=+B.one,lot=+B.lot,min=+B.min,sme=B.sme==='1',big=+B.big;
 if($('n')){const set=v=>{const n=Math.min(500,Math.max(min,Math.floor(+v)||min));$('n').value=n;$('amt').textContent='\\u20b9'+(n*one).toLocaleString('en-IN');
- $('info').textContent=n+(n>1?' lots, ':' lot, ')+(n*lot).toLocaleString('en-IN')+' shares'+(B.trust==='1'?'':', '+(n*one<=200000&&!sme?'Retail':sme&&n===min?'Individual investor':n<big?'Small HNI':'Big HNI'))};
+ $('info').textContent=n+(n>1?' lots, ':' lot, ')+(n*lot).toLocaleString('en-IN')+' shares'+(B.trust==='1'?'':', '+((n*one<=200000&&!sme)||(sme&&n===min)?'Retail':n<big?'Small HNI':'Big HNI'))};
  $('less').onclick=()=>set(+$('n').value-1);$('more').onclick=()=>set(+$('n').value+1);$('n').onchange=e=>set(e.target.value)}
 addEventListener('click',e=>{const tip=e.target.closest('[data-tip]'),m=e.target.closest('[data-mode]');document.querySelector('.tip')?.remove();
  if(tip){const p=document.createElement('p');p.className='tip';p.setAttribute('role','status');p.textContent=tip.dataset.tip;document.body.append(p)}
@@ -238,9 +239,9 @@ def quota(r):
     if anchor:
         rows.append(("", "Anchor investors", "Big funds, filled before opening", anchor, True))
     for sr, name, n in offers:
-        label, note = {"1": ("Big institutions (QIB)", "Without anchor" if anchor else ""),
-                       "2": ("Wealthy investors (NII)", "Above ₹2 lakh"),
-                       "3": ("Small investors (Retail)", "Up to ₹2 lakh")}.get(sr, (None, ""))
+        label, note = {"1": ("QIB", "Without anchor" if anchor else ""),
+                       "2": ("NII", "Above ₹2 lakh"),
+                       "3": ("Retail", "Up to ₹2 lakh")}.get(sr, (None, ""))
         if fund and sr == "2":
             label, note = "Other investors", ""
         if not label:
@@ -276,10 +277,18 @@ def quota_added(r, co):
             + body + f'</tbody></table></div><p class="stamp">{foot}</p>')
 
 
+def groups(r):
+    """QIB, NII and Retail times, or nothing when the exchange gives a total but no split"""
+    cats = r.get("cats") or {}
+    if r.get("sub") and not any(cats.get(k) for k in ("qib", "nii", "retail")):
+        return {}
+    return cats
+
+
 def bars(r):
-    cats, split = r.get("cats") or {}, r.get("split") or {}
+    cats, split = groups(r), r.get("split") or {}
     rows = []
-    for k, label in (("qib", "Big institutions (QIB)"), ("nii", "Wealthy investors (NII)"), ("retail", "Small investors (Retail)")):
+    for k, label in (("qib", "QIB"), ("nii", "NII"), ("retail", "Retail")):
         if cats.get(k) is not None:
             rows.append(("", label, cats[k]))
             if k == "nii":
@@ -293,7 +302,8 @@ def bars(r):
     top = max(6, max(v for _, _, v in rows))
     return ('<div class="bars">' + "".join(
         f'<div><span class="{c}">{lab}</span><i><u style="width:{v / top * 100:.1f}%"></u><em style="left:{100 / top:.2f}%"></em></i><b>{v:.2f}x</b></div>'
-        for c, lab, v in rows) + "</div>")
+        for c, lab, v in rows) + "</div>"
+            + ('<p class="small">QIB, NII and Retail: not published by the exchange for this IPO.</p>' if r.get("sub") and not cats else ""))
 
 
 def others(r, kept):
@@ -569,7 +579,7 @@ def page(r, co, chrome):
         one, smallest, retail, big = plan
         section("money", "Money needed", "", f'<p class="stamp">Money needed to apply</p><p class="amt" id="amt">{money(one * smallest)}</p>'
                 f'<div class="step"><button id="less" aria-label="One lot less">−</button><input id="n" value="{smallest}" inputmode="numeric" aria-label="Number of lots"><button id="more" aria-label="One lot more">+</button></div>'
-                f'<p id="info">{smallest} lot{"s" if smallest > 1 else ""}, {inr(smallest * lot)} shares{"" if trust(r) else ", Individual investor" if sme else ", Retail"}</p>'
+                f'<p id="info">{smallest} lot{"s" if smallest > 1 else ""}, {inr(smallest * lot)} shares{"" if trust(r) else ", Retail"}</p>'
                 f'<p class="small"><a href="/ipo/calculator/?ipo={r["slug"]}">Open in the lot cost calculator</a></p>', " money")
     q = quota(r) or quota_added(r, co)
     section("q", "Quota", "Quota: who gets how many shares", q or "<p>The exchange has not published the quota for this IPO" + (" yet." if dt.date.fromisoformat(o) >= dt.datetime.now(IST).date() else ".") + "</p>")
@@ -577,14 +587,14 @@ def page(r, co, chrome):
     if b:
         times = f"<p>Investors have asked for {r['sub']:.2f} times the shares on offer.</p>" if r.get("sub") else ""
         stamp = f'The mark is 1x, where every share on offer has been asked for. Updated {dt.datetime.fromisoformat(r["at"]).strftime("%-d %B, %-I:%M %p")}.'
-        section("s", "Subscription", "Subscription" + (" so far" if dt.date.fromisoformat(c) >= dt.datetime.now(IST).date() else ""), times + b + f'<p class="stamp">{stamp}</p>')
+        section("s", "Subscription", "Subscription" + (" so far" if dt.date.fromisoformat(c) >= dt.datetime.now(IST).date() else ""), times + b + f'<p class="stamp">{stamp}</p><p class="small"><a href="/ipo/subscription/">Subscription status of all IPOs</a></p>')
     else:
-        section("s", "Subscription", "Subscription", "<p>" + ("Applications have not opened yet." if dt.datetime.now(IST).date().isoformat() < o else "No demand figure is published for this IPO.") + "</p>")
+        section("s", "Subscription", "Subscription", "<p>" + ("Applications have not opened yet." if dt.datetime.now(IST).date().isoformat() < o else "No demand figure is published for this IPO.") + '</p><p class="small"><a href="/ipo/subscription/">Subscription status of all IPOs</a></p>')
     if plan and not trust(r):
         row = lambda t, n: (f"{t}<small>{n} lot{'s' if n > 1 else ''}, {inr(n * lot)} shares</small>", money(n * plan[0]))
         _, smallest, retail, big = plan
         if sme:
-            rows = [row("Individual, minimum", smallest), row("HNI, minimum", smallest + 1), row("Big HNI, minimum", big)]
+            rows = [row("Retail, minimum", smallest), row("HNI, minimum", smallest + 1), row("Big HNI, minimum", big)]
         else:
             rows = [row("Retail, minimum", 1), row("Retail, maximum", retail), row("Small HNI, minimum", retail + 1), row("Big HNI, minimum", big)]
         section("l", "Lot sizes", "Lot sizes and amounts", kv(rows))
@@ -674,7 +684,7 @@ function show(){const r=find(),t=C('cn').value.trim(),n=Number(t),ok=r&&r.one>0;
  if(ok){if(!/^[0-9]+$/.test(t))err='Type a whole number of lots, like '+r.min+'.';
   else if(n<r.min)err='The smallest application for this IPO is '+r.min+(r.min>1?' lots.':' lot.');
   else if(n>500)err='This calculator goes up to 500 lots.';
-  else{amt=rs(n*r.one);info=n+(n>1?' lots, ':' lot, ')+(n*r.lot).toLocaleString('en-IN')+' shares'+(r.trust?'':', '+(!r.sme&&n*r.one<=200000?'Retail':r.sme&&n===r.min?'Individual investor':n<r.big?'Small HNI':'Big HNI'))}}
+  else{amt=rs(n*r.one);info=n+(n>1?' lots, ':' lot, ')+(n*r.lot).toLocaleString('en-IN')+' shares'+(r.trust?'':', '+((!r.sme&&n*r.one<=200000)||(r.sme&&n===r.min)?'Retail':n<r.big?'Small HNI':'Big HNI'))}}
  C('amt').textContent=amt||'\\u2013';C('amt').title=amt?'':(ok?err:'Price or lot size is not out yet');C('info').textContent=info;C('err').textContent=err;
  let note='';if(r){if(!ok)note='The price or lot size for this IPO is not out yet, so the amount cannot be worked out. Please check again later.';
   else note=(r.band?'Worked out at the top price of the band, ':'Price ')+rs(r.price)+' a share.'+(day2>r.close?' Applications for this IPO have closed.':'')}
@@ -943,6 +953,104 @@ def calendar(kept, chrome):
 """
 
 
+SUB_CSS = """.sx-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.sx-bar input,.sx-bar button{font:inherit;font-size:16px;min-height:44px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:0 14px}
+.sx-bar input{flex:1;min-width:180px}.sx-bar button{cursor:pointer}.sx-bar button[aria-pressed=true]{background:var(--ink);color:var(--paper)}.sx h2{font-size:18px;margin:24px 0 10px}.sx[hidden],.sx-row[hidden],.sx-bar[hidden]{display:none}
+.sx-row{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}.sx-row summary{display:grid;grid-template-columns:28px minmax(0,1.3fr) minmax(60px,2fr) 112px;gap:12px;align-items:center;padding:14px;cursor:pointer;list-style:none}
+.sx-row summary::-webkit-details-marker{display:none}.sx-row summary a{font-weight:600}.sx-tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:0 8px;margin-left:6px;color:var(--mute);white-space:nowrap}
+.sx-no{color:var(--mute);font-size:13px}.sx-track{height:8px;background:var(--line);border-radius:8px;overflow:hidden}.sx-track i{display:block;height:100%;background:var(--accent);border-radius:8px}.sx-track i.low{background:var(--count)}
+.sx-fig{text-align:right;font:600 18px var(--mono);white-space:nowrap}.sx-fig small,.sx-when{font:13px Manrope,sans-serif;color:var(--mute)}.sx-when{display:none;text-align:right}
+.sx-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;padding:0 14px 14px 54px}.sx-more small{display:block;color:var(--mute);font-size:12px}.sx-more p{grid-column:1/-1;margin:0;font-size:14px}
+#sx-soon .sx-fig,#sx-soon .sx-track,#sx-soon .sx-g,#sx-soon .sx-no{visibility:hidden}#sx-soon .sx-fig{display:none}#sx-soon .sx-when{display:block}#sx-soon .sx-g{display:none}
+.sx-empty{background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:16px}
+@media(max-width:500px){.sx-bar input{flex-basis:100%}.sx-bar button{flex:1}}
+@media(max-width:600px){.sx-row summary{grid-template-columns:22px minmax(0,1fr) auto;gap:8px 10px;padding:12px}.sx-track{grid-column:2/4;grid-row:2}#sx-soon .sx-track{display:none}.sx-more{padding-left:14px;grid-template-columns:repeat(2,minmax(0,1fr))}}"""
+
+SUB_JS = """(()=>{const t=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),el=i=>document.getElementById(i);
+const all=[...document.querySelectorAll('.sx-row')],box={open:el('sx-open'),soon:el('sx-soon'),closed:el('sx-closed')};
+all.forEach(r=>box[r.dataset.o>t?'soon':r.dataset.c>=t?'open':'closed'].querySelector('.sx-list').append(r));
+const by={open:(a,b)=>b.dataset.s-a.dataset.s,soon:(a,b)=>a.dataset.o.localeCompare(b.dataset.o),closed:(a,b)=>b.dataset.s-a.dataset.s};
+Object.entries(box).forEach(([k,s])=>{const l=s.querySelector('.sx-list');[...l.children].sort((a,b)=>by[k](a,b)||a.dataset.n.localeCompare(b.dataset.n)).forEach((r,i)=>{l.append(r);r.querySelector('.sx-no').textContent=i+1;r.open=false})});
+const first=box.open.querySelector('.sx-row')||box.closed.querySelector('.sx-row');if(first)first.open=true;
+const next=[...box.soon.querySelectorAll('.sx-row')];
+if(next.length){const d=next[0].dataset.o,names=next.filter(r=>r.dataset.o===d).map(r=>r.querySelector('a').textContent);
+el('sx-next').textContent='Next to open, on '+new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+': '+names.join(', ')+'.'}else el('sx-next').textContent='No new opening dates have been announced yet.';
+let board='';const q=el('sx-q');
+const draw=()=>{const v=q.value.trim().toLowerCase(),f=v||board;let n=0;
+Object.entries(box).forEach(([k,s])=>{let c=0;s.querySelectorAll('.sx-row').forEach(r=>{r.hidden=!r.dataset.n.includes(v)||(board&&r.dataset.b!==board);if(!r.hidden)c++});n+=c;
+s.hidden=!c&&(f||k!=='open')});
+el('sx-empty').hidden=!!(f||box.open.querySelector('.sx-row'));el('sx-none').hidden=!(f&&!n);
+document.querySelectorAll('[data-board]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.board===board))};
+document.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{board=b.dataset.board;draw()});q.oninput=draw;el('sx-tools').hidden=false;draw()})()"""
+
+
+def subscription(kept, chrome):
+    """/ipo/subscription/: how many times each open or just closed IPO has been applied for, most wanted first"""
+    today = dt.datetime.now(IST).date()
+    since, today = (today - dt.timedelta(days=14)).isoformat(), today.isoformat()
+    shown = [r for r in kept.values() if r["close"] >= since]
+
+    def row(r):
+        total, cats = r.get("sub"), groups(r)
+        width = min(100, max(2, math.log10(1 + total) / math.log10(301) * 100)) if total else 0
+        fig = f"{total:.2f}×" if total else "<small>No bids yet</small>"
+        none = "No bids yet" if not total else "Not published"
+        cell = lambda label, value: f"<div><small>{label}</small>{value}</div>"
+        cells = "".join(f'<div class="sx-g"><small>{n}</small>{f"{cats[k]:.2f}×" if cats.get(k) is not None else none}</div>'
+                        for k, n in (("qib", "QIB"), ("nii", "NII"), ("retail", "Retail")))
+        price, lot = r.get("price"), r.get("lot")
+        cells += (cell("Opens", day(r["open"])) + cell("Closes", day(r["close"]))
+                  + cell("Allotment", day(r["allot"]) if r.get("allot") else "Not announced")
+                  + cell("Issue price", money(price) if price else "Not announced")
+                  + cell("Lot size", f"{inr(lot)} shares" if lot else "Not announced"))
+        return (f'<details class="sx-row" data-o="{r["open"]}" data-c="{r["close"]}" data-s="{total or 0}" data-b="{"sme" if r.get("sme") else "main"}" data-n="{esc(r["name"].lower())}">'
+                f'<summary><span class="sx-no"></span><span><a href="/ipo/{r["slug"]}/">{esc(r["name"])}</a><span class="sx-tag">{"SME" if r.get("sme") else "Mainboard"}</span></span>'
+                f'<span class="sx-track"><i{" class=low" if total and total < 1 else ""} style="width:{width:.0f}%"></i></span>'
+                f'<span><span class="sx-fig">{fig}</span><span class="sx-when">Opens {day(r["open"])}</span></span></summary>'
+                f'<div class="sx-more">{cells}<p><a href="/ipo/{r["slug"]}/">{esc(r["name"])} IPO: full details</a></p></div></details>')
+
+    state = lambda r: "soon" if r["open"] > today else "open" if r["close"] >= today else "closed"
+    order = sorted(shown, key=lambda r: (r.get("sub") or 0), reverse=True)
+
+    def group(key, label, extra=""):
+        rows = [r for r in order if state(r) == key]
+        if key == "soon":
+            rows.sort(key=lambda r: (r["open"], r["name"]))
+        return (f'<section class="sx" id="sx-{key}"{"" if rows or key == "open" else " hidden"}><h2>{label}</h2>{extra}'
+                f'<div class="sx-list">{"".join(map(row, rows))}</div></section>')
+
+    soon = sorted((r for r in shown if state(r) == "soon"), key=lambda r: (r["open"], r["name"]))
+    coming = (f"Next to open, on {day(soon[0]['open'], '%A, %-d %B')}: " + ", ".join(esc(r["name"]) for r in soon if r["open"] == soon[0]["open"]) + "."
+              if soon else "No new opening dates have been announced yet.")
+    empty = (f'<div class="sx-empty" id="sx-empty"{" hidden" if any(state(r) == "open" for r in shown) else ""}>'
+             f'<b>Nothing is open right now.</b><br><span id="sx-next">{coming}</span></div>')
+    at = max((r["at"] for r in shown), default=None)
+    title = "IPO subscription status today: QIB, NII, Retail | ipovise"
+    desc = "Live IPO subscription status in India: how many times each open mainboard and SME IPO is subscribed, with QIB, NII and Retail figures."
+    here = f"{SITE}/ipo/subscription/"
+    crumb = ld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"}, {"@type": "ListItem", "position": 2, "name": "IPO subscription status", "item": here}]})
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
+<meta name="description" content="{desc}"><link rel="canonical" href="{here}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ipovise"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{here}">{picture(chrome, "subscription")}
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+{crumb}
+{THEME}<link rel="stylesheet" href="/ipo/page.css?v={chrome['v']}"><style>{SUB_CSS}</style></head>
+<body><main>
+<header><a class="brand" href="/">{chrome['logo']}</a><div class="right"><a href="/">All IPOs</a><div class="mode" role="group" aria-label="Page colours"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div></div></header>
+<h1>IPO subscription status</h1>
+<p class="intro">How many times each IPO has been applied for. Figures from the stock exchange, checked about every 2 hours from 6 AM to 10 PM.</p>
+<p class="small">{f"Figures last changed {stamp_time(at)} IST." if at else "No figures yet."}</p>
+<div class="sx-bar" id="sx-tools" hidden><input id="sx-q" type="search" placeholder="Search IPO name" aria-label="Search IPO name" autocomplete="off"><button data-board="">All</button><button data-board="main">Mainboard</button><button data-board="sme">SME</button></div>
+<p class="sx-empty" id="sx-none" role="status" hidden>No IPO matches. Clear the search or choose All. Older IPOs are on the <a href="/">full IPO list</a>.</p>
+{group("open", "Open now", empty)}{group("soon", "Opening next")}{group("closed", "Recently closed, final figures")}
+<p class="small">QIB are large institutions. NII are applications above ₹2 lakh. Retail are applications up to ₹2 lakh, and for SME IPOs the smallest application. 1× means every share on offer has been asked for.</p>
+<p class="stamp asof">Figures come from the stock exchange and can change. ipovise does not rate IPOs or tell you to apply or avoid.</p>
+</main>{FOOTER}<script src="/ipo/page.js?v={chrome['v']}"></script><script>{SUB_JS}</script></body></html>
+"""
+
+
 # GitHub Pages cannot redirect, so /ipo/ sends the visitor on with a tag
 TO_HOME = ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>IPO list | ipovise</title>'
            f'<link rel="canonical" href="{SITE}/"><meta http-equiv="refresh" content="0; url=/"></head>'
@@ -956,6 +1064,7 @@ def llms(kept):
     pages = (("All IPOs", "", "Every mainboard and SME IPO with opening and closing dates and price"),
              ("Upcoming IPOs", "ipo/upcoming/", "IPOs opening soon, with price and minimum amount to apply"),
              ("SME IPOs", "ipo/sme/", "SME issues open now, coming next and recently closed"),
+             ("Subscription status", "ipo/subscription/", "Times subscribed for open and just closed IPOs, with QIB, NII and Retail"),
              ("IPO calendar", "ipo/calendar/", "Open, close, allotment and listing dates day by day"),
              ("Allotment status", "ipo/allotment/", "Allotment date, registrar and official checking page"),
              ("Lot size calculator", "ipo/calculator/", "Money needed for the number of lots you pick"))
@@ -1027,7 +1136,7 @@ def main():
     (out / "page.css").write_text(css)
     (out / "share").mkdir(exist_ok=True)
     chrome["cards"] = {name: draw(dates_card(kept, title), out / "share", name) for name, title in (
-        ("home", "IPO list India"), ("allotment", "IPO allotment status"), ("calendar", "IPO calendar"), ("upcoming", "Upcoming IPOs"), ("sme", "SME IPOs"))}
+        ("home", "IPO list India"), ("allotment", "IPO allotment status"), ("calendar", "IPO calendar"), ("upcoming", "Upcoming IPOs"), ("sme", "SME IPOs"), ("subscription", "IPO subscription status"))}
     (out / "page.js").write_text(JS)
     (out / "index.html").write_text(TO_HOME)
     for s, r in kept.items():
@@ -1039,6 +1148,8 @@ def main():
     (out / "calendar" / "index.html").write_text(calendar(kept, chrome))
     (out / "allotment").mkdir(exist_ok=True)
     (out / "allotment" / "index.html").write_text(allotment(kept, companies, chrome))
+    (out / "subscription").mkdir(exist_ok=True)
+    (out / "subscription" / "index.html").write_text(subscription(kept, chrome))
     for key in ("upcoming", "sme"):
         (out / key).mkdir(exist_ok=True)
         (out / key / "index.html").write_text(list_page(kept, chrome, key))
@@ -1047,7 +1158,7 @@ def main():
     home = re.sub(r"<!--list-->.*?<!--/list-->", lambda _: f"<!--list-->{home_list(kept)}<!--/list-->", HOME, flags=re.S)
     (ROOT / "index.html").write_text(re.sub(r'<meta property="og:image".*', lambda _: picture(chrome, "home"), home, count=1))
     (ROOT / "llms.txt").write_text(llms(kept))
-    urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/calculator/", f"{SITE}/ipo/allotment/", f"{SITE}/ipo/calendar/", f"{SITE}/ipo/upcoming/", f"{SITE}/ipo/sme/"] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
+    urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/calculator/", f"{SITE}/ipo/allotment/", f"{SITE}/ipo/calendar/", f"{SITE}/ipo/upcoming/", f"{SITE}/ipo/sme/", f"{SITE}/ipo/subscription/"] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
     changed = lastmod(urls)
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                       + "".join(f"<url><loc>{u}</loc><lastmod>{changed[u]}</lastmod></url>" for u in urls) + "</urlset>\n")

@@ -55,12 +55,12 @@
   "rhp": "https://shcapl.com/wp-content/uploads/2026/12/Prospectus-_Maharaja-Polyfab-Limited.pdf",
   "quota": [
    [
-    "Wealthy investors (NII / HNI)",
+    "NII / HNI",
     "More than the smallest individual application",
     2547200
    ],
    [
-    "Individual investors",
+    "Retail",
     "Smallest application",
     2560000
    ],
@@ -89,17 +89,17 @@
     736000
    ],
    [
-    "Big institutions (QIB)",
+    "QIB",
     "Without anchor",
     492800
    ],
    [
-    "Wealthy investors (NII / HNI)",
+    "NII / HNI",
     "More than the smallest individual application",
     374400
    ],
    [
-    "Individual investors",
+    "Retail",
     "Smallest application",
     867200
    ],
@@ -123,17 +123,17 @@
   ],
   "quota": [
    [
-    "Big institutions (QIB)",
+    "QIB",
     "",
     44800
    ],
    [
-    "Wealthy investors (NII / HNI)",
+    "NII / HNI",
     "More than the smallest individual application",
     1059200
    ],
    [
-    "Individual investors",
+    "Retail",
     "Smallest application",
     3136000
    ],
@@ -158,12 +158,12 @@
   ],
   "quota": [
    [
-    "Wealthy investors (NII / HNI)",
+    "NII / HNI",
     "More than the smallest individual application",
     1318000
    ],
    [
-    "Individual investors",
+    "Retail",
     "Smallest application",
     1318000
    ],
@@ -187,17 +187,17 @@
   ],
   "quota": [
    [
-    "Big institutions (QIB)",
+    "QIB",
     "",
     58800
    ],
    [
-    "Wealthy investors (NII / HNI)",
+    "NII / HNI",
     "More than the smallest individual application",
     1994400
    ],
    [
-    "Individual investors",
+    "Retail",
     "Smallest application",
     3648000
    ],
@@ -237,18 +237,18 @@
     710400
    ],
    [
-    "Big institutions (QIB)",
+    "QIB",
     "Without anchor",
     475200
    ],
    [
-    "Wealthy investors (NII)",
+    "NII",
     "Above ₹2 lakh",
     360000
    ],
    [
-    "Small investors",
-    "Individual investors",
+    "Retail",
+    "Retail",
     835200
    ],
    [
