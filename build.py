@@ -1,7 +1,7 @@
 """Builds one page per IPO: ipo/<name>/index.html, plus ipo/pages.json and sitemap.xml.
 Run: python3 build.py            (reads the live IPO data)
      python3 build.py ipo.json   (reads a local copy)
-What the exchange does not publish goes in companies.json, by page name: web, logo ("dark": true for a white logo),
+What the exchange does not publish goes in companies.json, by page name: web, logo (a file in logos/, "dark": true for a white one),
 about, value_cr, registrar, lead, rhp, face, maker (market maker), ratios_text and anchor_doc_text (lists of
 plain lines), and quota rows [group, note, shares] with quota_src (or quota_note to replace the whole footnote)."""
 import os, datetime as dt
@@ -40,7 +40,7 @@ html{scroll-behavior:smooth}.c{scroll-margin-top:12px;padding:18px}.c h2{color:v
 .one{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .now{background:#141517;color:#fff;border-radius:18px;padding:24px;margin-top:18px}.now h1{margin:0 0 4px}.now .big1{font:600 34px/1.2 var(--mono);color:#3ddc84}.now .tl{margin-top:20px}.now .dash{color:#a0a2a8}
 :root[data-theme=dark] .now{background:#1d1f23}
-.co{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.co>div{min-width:0}.co a{color:inherit;opacity:.85;font-size:14px;overflow-wrap:anywhere}.co .logo{background:#fff;color:#111;border-radius:12px;width:96px;height:56px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;padding:6px}.co .logo img{max-width:100%;max-height:100%}.co .logo.dark{background:#2a2f45;color:#fff;width:120px}
+.co{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.co>div{min-width:0}.co a{color:inherit;opacity:.85;font-size:14px;overflow-wrap:anywhere}
 .send{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;font-size:13px;color:#a0a2a8}.send a{color:#fff;text-decoration:none;border:1px solid #555;border-radius:99px;padding:9px 16px;font-size:14px}.send a:hover{border-color:#3ddc84}
 .intro{font-size:17px;margin:18px 0 0;max-width:720px}.tg{display:inline-block;margin:14px 0 0;background:#1c7fb5;color:#fff;border-radius:8px;padding:12px 18px;font-weight:600;font-size:15px;text-decoration:none}.tg:hover{background:#17699a}.toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.toc a{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 14px;text-decoration:none;font-size:14px}
 .money{text-align:center;padding:26px 18px}.money .amt{font:600 clamp(32px,11vw,46px)/1.15 var(--mono)}.step{display:flex;gap:14px;justify-content:center;align-items:center;margin:14px 0}.step button{width:48px;height:48px;font-size:22px}.step input{width:70px;height:48px;text-align:center;font:600 20px var(--mono);border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
@@ -139,6 +139,20 @@ def kv(rows):
 
 def link(u, text):
     return f'<a href="{esc(u)}" target="_blank" rel="noopener">{text}</a>'
+
+
+LOGOS = {}   # page folder -> [logo file, 1 if the logo is white]; a company without one gets its first letter
+
+
+def mark(slug, name, size=""):
+    """The company's logo box, or a letter tile"""
+    path, dark = LOGOS.get(slug, ("", 0))
+    letter = esc(name.strip()[:1].upper())
+    plain = f"lg no{size}"
+    if not path:
+        return f'<span class="{plain}" aria-hidden="true">{letter}</span>'
+    return (f'<span class="lg{" dk" if dark else ""}{size}" aria-hidden="true"><img src="{esc(path)}" alt="" loading="lazy" '
+            f"""onerror="this.parentNode.className='{plain}';this.parentNode.textContent='{letter}'"></span>""")
 
 
 def short(name):
@@ -312,8 +326,8 @@ def others(r, kept):
     i = next(k for k, x in enumerate(order) if x["slug"] == r["slug"])
     near = {order[(i + d) % len(order)]["slug"]: order[(i + d) % len(order)] for d in (1, -1, 2, -2, 3, -3)}
     near.pop(r["slug"], None)
-    items = "".join(f'<li><a href="/ipo/{x["slug"]}/">{esc(x["name"])} IPO</a><small>{"SME" if x.get("sme") else "Mainboard"}, '
-                    f'opens {day(x["open"], "%-d %b %Y")}, closes {day(x["close"], "%-d %b %Y")}</small></li>'
+    items = "".join(f'<li class="nmx">{mark(x["slug"], x["name"])}<div><a href="/ipo/{x["slug"]}/">{esc(x["name"])} IPO</a><small>{"SME" if x.get("sme") else "Mainboard"}, '
+                    f'opens {day(x["open"], "%-d %b %Y")}, closes {day(x["close"], "%-d %b %Y")}</small></div></li>'
                     for x in sorted(near.values(), key=lambda x: x["open"], reverse=True))
     return f'<nav class="c more" aria-label="Other IPOs"><h2>Other IPOs</h2><ul>{items}</ul><p><a href="/">See all IPOs</a></p></nav>' if items else ""
 
@@ -550,9 +564,7 @@ def page(r, co, chrome):
     price, low, lot = r.get("price"), r.get("low"), r.get("lot")
     band = (f"{money(low)} to {money(price)}" if low and price and low < price else money(price)) if price else None
     plan = lot_plan(r)
-    web, logo = url(co.get("web")), url(co.get("logo"))
-    initials = "".join(w[0] for w in name.split()[:2]).upper()
-    img = (f'<img src="{esc(logo)}" alt="{esc(name)} logo" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'{esc(initials)}\'">' if logo else esc(initials))
+    web = url(co.get("web"))
     webname = re.sub(r"^https://(www\.)?|/$", "", web) if web else None
     sub = f'{link(web, esc(webname) + " ↗")}' if web else f'{"SME" if sme else "Mainboard"} IPO'
     facts = []
@@ -663,7 +675,7 @@ def page(r, co, chrome):
 {THEME}<link rel="stylesheet" href="/ipo/page.css?v={chrome['v']}"></head>
 <body {" ".join(f'data-{k}="{v}"' for k, v in data.items())}><main>
 <header><a class="brand" href="/">{chrome['logo']}</a><div class="right"><a href="/">All IPOs</a><div class="mode" role="group" aria-label="Page colours"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div></div></header>
-<div class="now"><div class="co"><span class="logo{" dark" if co.get("dark") else ""}">{img}</span><div><h1>{esc(name)} IPO</h1>{sub}</div></div>
+<div class="now"><div class="co">{mark(r["slug"], name, " lg-x")}<div><h1>{esc(name)} IPO</h1>{sub}</div></div>
 <div class="tags"><b id="st">IPO</b><b>{"SME" if sme else "Mainboard"}</b></div><p id="when">Applications open</p><p class="big1" id="big">{day(o)}</p><p id="date">Closes {day(c)}</p><ol class="tl">{steps}</ol>{send}</div>
 <p class="intro">{" ".join(facts)}</p>
 {JOIN}
@@ -716,8 +728,8 @@ def calculator(kept, chrome):
     rows = []
     for r in now_:
         plan = lot_plan(r)
-        rows.append((f'<a href="/ipo/{r["slug"]}/">{esc(r["name"])} IPO</a><small>Opens {day(r["open"])}, closes {day(r["close"])}'
-                     + (f', {plan[1]} lot{"s" if plan[1] > 1 else ""} of {inr(r["lot"])} shares' if plan else "") + "</small>",
+        rows.append((f'<span class="nmx">{mark(r["slug"], r["name"])}<span><a href="/ipo/{r["slug"]}/">{esc(r["name"])} IPO</a><small>Opens {day(r["open"])}, closes {day(r["close"])}'
+                     + (f', {plan[1]} lot{"s" if plan[1] > 1 else ""} of {inr(r["lot"])} shares' if plan else "") + "</small></span></span>",
                      money(plan[0] * plan[1]) if plan else dash("Price or lot size not announced yet")))
     table = kv(rows) if rows else "<p>No IPO is open or coming up right now.</p>"
     title = "IPO lot size calculator: money needed to apply | ipovise"
@@ -764,7 +776,7 @@ def allotment(kept, companies, chrome):
         co = companies.get(r["slug"], {})
         name = registrar_of(r, co)[0]
         return (f'<details data-a="{r["allot"]}" data-n="{esc(r["name"].lower())}"><summary><span class="dbox"><b>{day(r["allot"], "%-d")}</b>{day(r["allot"], "%b")}</span>'
-                f'<span class="nm"><b>{esc(r["name"])}</b><small>{esc(name) if name else "Registrar not added yet"}</small><small class="tap">Details</small></span>'
+                f'{mark(r["slug"], r["name"])}<span class="nm"><b>{esc(r["name"])}</b><small>{esc(name) if name else "Registrar not added yet"}</small><small class="tap">Details</small></span>'
                 f'{check_button(r, co, "go sm")}</summary><div class="pan"><p>{allot_when(r)}</p>{allot_steps(r, co)}'
                 f'<p class="small"><a href="/ipo/{r["slug"]}/">{esc(r["name"])} IPO: full details</a></p></div></details>')
 
@@ -815,11 +827,11 @@ function draw(){
  for(let d=month+'-01';d.startsWith(month);d=add(d,1)){const e=events(d);c+=`<button data-d="${d}" aria-label="${F(d,{day:'numeric',month:'long'})}${e.length?', '+e.map(x=>x[0][1]).join(', '):''}" class="${d===sel?'sel':days.includes(d)?'wk':''} ${d===NOW?'td':''}">${+d.slice(8)}<span class="cal-dots">${e.map(x=>`<i style="background:var(--${x[0][2]})"></i>`).join('')}</span></button>`}
  $('mc').innerHTML=c;
  if(view==='list'){
-  $('out').innerHTML=days.map(d=>{const e=events(d);return `<div class="cal-box cal-day ${d===sel?'sel':''} ${d<NOW?'past':''}" id="d${d}"><div class="cal-dt"><b>${+d.slice(8)}</b>${d===NOW?'<strong style="color:var(--accent)">Today</strong>':F(d,{weekday:'short'})}<br>${F(d,{month:'short'})}</div><div class="cal-body">${e.map(([k,vs])=>`<div class="cal-sec">${tag(k)}<div class="cal-list">${vs.map(v=>`<a class="cal-ipo" href="${url(v)}">${esc(v.name)}<small>${info(v)}</small></a>`).join('')}</div></div>`).join('')||`<p class="small">Nothing scheduled${d===NOW?' today':''}</p>`}</div></div>`}).join('');
+  $('out').innerHTML=days.map(d=>{const e=events(d);return `<div class="cal-box cal-day ${d===sel?'sel':''} ${d<NOW?'past':''}" id="d${d}"><div class="cal-dt"><b>${+d.slice(8)}</b>${d===NOW?'<strong style="color:var(--accent)">Today</strong>':F(d,{weekday:'short'})}<br>${F(d,{month:'short'})}</div><div class="cal-body">${e.map(([k,vs])=>`<div class="cal-sec">${tag(k)}<div class="cal-list">${vs.map(v=>`<a class="cal-ipo nmx" href="${url(v)}">${v.m}<span>${esc(v.name)}<small>${info(v)}</small></span></a>`).join('')}</div></div>`).join('')||`<p class="small">Nothing scheduled${d===NOW?' today':''}</p>`}</div></div>`}).join('');
  }else{
   const r=rows().filter(v=>t.some(d=>(d>=v.open&&d<=v.close)||d===v.allot||d===v.list)).sort((a,b)=>b.open.localeCompare(a.open)||a.name.localeCompare(b.name));
   const x=d=>d===NOW?'tx':'';
-  $('out').innerHTML=r.length?`<div class="cal-box cal-scroll"><div class="cal-row cal-hd"><div>IPO</div>${t.map(d=>`<div class="${x(d)}">${+d.slice(8)}<br>${F(d,{weekday:'short'})}</div>`).join('')}</div>${r.map(v=>{const miss=!v.allot&&!v.list?'Allotment and listing dates are not announced yet':!v.allot?'Allotment date is not announced yet':!v.list?'Listing date is not announced yet':'';return `<div class="cal-row"><div><a href="${url(v)}">${esc(v.name)}</a>${v.sme?'<small>SME</small>':''}${miss?`<button class="dash" data-tip="${miss}" title="${miss}" aria-label="${miss}">–</button>`:''}</div>${t.map(d=>{let h='';if(d>=v.open&&d<=v.close)h=`<div class="cal-ap ${d===v.open?'s':''} ${d===v.close?'e':''}">${d===v.open?'Open':d===v.close?'Close':''}</div>`;if(d===v.allot)h=tag(K[2],'Allot');if(d===v.list)h=tag(K[3],'List');return `<div class="${x(d)}">${h}</div>`}).join('')}</div>`}).join('')}</div>`:'<div class="cal-box cal-day"><p class="small">No IPO dates in these two weeks.</p></div>';
+  $('out').innerHTML=r.length?`<div class="cal-box cal-scroll"><div class="cal-row cal-hd"><div>IPO</div>${t.map(d=>`<div class="${x(d)}">${+d.slice(8)}<br>${F(d,{weekday:'short'})}</div>`).join('')}</div>${r.map(v=>{const miss=!v.allot&&!v.list?'Allotment and listing dates are not announced yet':!v.allot?'Allotment date is not announced yet':!v.list?'Listing date is not announced yet':'';return `<div class="cal-row"><div><span class="nmx">${v.s}<a href="${url(v)}">${esc(v.name)}</a></span>${v.sme?'<small>SME</small>':''}${miss?`<button class="dash" data-tip="${miss}" title="${miss}" aria-label="${miss}">–</button>`:''}</div>${t.map(d=>{let h='';if(d>=v.open&&d<=v.close)h=`<div class="cal-ap ${d===v.open?'s':''} ${d===v.close?'e':''}">${d===v.open?'Open':d===v.close?'Close':''}</div>`;if(d===v.allot)h=tag(K[2],'Allot');if(d===v.list)h=tag(K[3],'List');return `<div class="${x(d)}">${h}</div>`}).join('')}</div>`}).join('')}</div>`:'<div class="cal-box cal-day"><p class="small">No IPO dates in these two weeks.</p></div>';
  }}
 $('view').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;put('ipovise.cal.view',v);draw()}};
 $('board').onclick=e=>{const v=e.target.dataset.v;if(v){board=v;put('ipovise.cal.board',v);draw()}};
@@ -865,7 +877,8 @@ b.addEventListener('click',()=>{document.documentElement.dataset.theme=b.dataset
 
 LIST_CSS = """.lt{display:flex;gap:6px;margin:12px 0}.ls h2{margin:22px 0 4px;font-size:18px}.lr{display:grid;grid-template-columns:minmax(0,1fr) 56px 82px 74px;gap:8px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
 .lr[hidden]{display:none}.lr.lh{color:var(--mute);font-size:12px}.lr a{font-weight:600;font-size:14px;text-decoration:none}.lr i{font-style:normal;font-size:10px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:6px;white-space:nowrap}
-@media(min-width:700px){.lr{grid-template-columns:minmax(0,1fr) 120px 160px 140px;font-size:15px}}"""
+@media(min-width:700px){.lr{grid-template-columns:minmax(0,1fr) 120px 160px 140px;font-size:15px}}
+@media(max-width:360px){.lr{grid-template-columns:minmax(0,1fr) 46px 72px 60px;gap:6px;font-size:11.5px}}"""
 
 
 def list_page(kept, chrome, key):
@@ -878,8 +891,8 @@ def list_page(kept, chrome, key):
             band = (f"{money(low)} to {inr(price)}" if low and low < price else money(price)) if price else dash("Price not announced yet")
             need = money(plan[0] * plan[1]) if plan else dash("Price or lot size not announced yet")
             board = "sme" if r.get("sme") else "main"
-            return (f'<div class="lr" data-o="{r["open"]}" data-b="{board}"><div><a href="/ipo/{r["slug"]}/">{esc(r["name"])}</a>'
-                    f'<i>{"SME" if r.get("sme") else "Mainboard"}</i></div><div>{day(r["open"])}</div><div>{band}</div><div>{need}</div></div>')
+            return (f'<div class="lr" data-o="{r["open"]}" data-b="{board}"><div class="nmx">{mark(r["slug"], r["name"])}<span><a href="/ipo/{r["slug"]}/">{esc(r["name"])}</a>'
+                    f'<i>{"SME" if r.get("sme") else "Mainboard"}</i></span></div><div>{day(r["open"])}</div><div>{band}</div><div>{need}</div></div>')
         return (f'<section class="ls" id="{sid}"{" data-soon=1" if soon else ""}>' + (f"<h2>{label}</h2>" if label else "")
                 + '<div class="lr lh"><div>IPO</div><div>Opens</div><div>Price</div><div>Minimum</div></div>' + "".join(map(row, rows))
                 + f'<p class="small none"{" hidden" if rows else ""}>Nothing to show here right now. <a href="/">See all IPOs</a></p></section>')
@@ -924,7 +937,8 @@ def calendar(kept, chrome):
     """One page: opening, closing, allotment and listing dates, by day or as a timeline"""
     today = dt.datetime.now(IST).date().isoformat()
     keys = ("name", "slug", "sme", "price", "lot", "open", "close", "allot", "list")
-    data = [{k: r.get(k) for k in keys} for r in sorted(kept.values(), key=lambda r: r["name"])]
+    data = [{**{k: r.get(k) for k in keys}, "m": mark(r["slug"], r["name"]), "s": mark(r["slug"], r["name"], " lg-s")}
+            for r in sorted(kept.values(), key=lambda r: r["name"])]
     coming = sorted((r[k], label, r["name"], r["slug"]) for r in data
                     for k, label in (("open", "opens"), ("close", "closes"), ("allot", "allotment"), ("list", "lists")) if r.get(k) and r[k] >= today)
     plain = "".join(f'<li>{day(d, "%-d %b %Y")}: <a href="/ipo/{s}/">{esc(n)} IPO</a> {label}</li>' for d, label, n, s in coming)
@@ -1004,7 +1018,7 @@ def subscription(kept, chrome):
                   + cell("Issue price", money(price) if price else "Not announced")
                   + cell("Lot size", f"{inr(lot)} shares" if lot else "Not announced"))
         return (f'<details class="sx-row" data-o="{r["open"]}" data-c="{r["close"]}" data-s="{total or 0}" data-b="{"sme" if r.get("sme") else "main"}" data-n="{esc(r["name"].lower())}">'
-                f'<summary><span class="sx-no"></span><span><a href="/ipo/{r["slug"]}/">{esc(r["name"])}</a><span class="sx-tag">{"SME" if r.get("sme") else "Mainboard"}</span></span>'
+                f'<summary><span class="sx-no"></span><span class="nmx">{mark(r["slug"], r["name"])}<span><a href="/ipo/{r["slug"]}/">{esc(r["name"])}</a><span class="sx-tag">{"SME" if r.get("sme") else "Mainboard"}</span></span></span>'
                 f'<span class="sx-track"><i{" class=low" if total and total < 1 else ""} style="width:{width:.0f}%"></i></span>'
                 f'<span><span class="sx-fig">{fig}</span><span class="sx-when">Opens {day(r["open"])}</span></span></summary>'
                 f'<div class="sx-more">{cells}<p><a href="/ipo/{r["slug"]}/">{esc(r["name"])} IPO: full details</a></p></div></details>')
@@ -1129,6 +1143,11 @@ def main():
         links[re.sub(r"[^a-z0-9]+", "-", f"{r['name']}-{r['open']}".lower())] = s
     kept = {s: {k: v for k, v in r.items() if k not in BANNED} for s, r in kept.items()}
     companies = json.loads((ROOT / "companies.json").read_text())
+    for s, co in companies.items():
+        p = co.get("logo") or ""
+        if p.startswith("/logos/") and (ROOT / p[1:]).is_file():
+            LOGOS[s] = [p, 1 if co.get("dark") else 0]
+    (out / "logos.json").write_text(json.dumps(LOGOS, separators=(",", ":"), sort_keys=True))
     css = HOME[HOME.index("<style>") + 7:HOME.index("</style>")] + EXTRA
     chrome = {"logo": re.search(r"LOGO='(<svg.*?</svg>)'", HOME, re.S).group(1),
               "more": lambda r: others(r, kept),
