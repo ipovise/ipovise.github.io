@@ -46,7 +46,8 @@ function look(d,w){const W=d.defaultView,bad=[],seen=e=>e.getClientRects().lengt
    bad.push(name(a.closest('section,details'))+': link "'+a.textContent.trim().slice(0,40)+'" looks like plain text')}
  // desktop: every page fills the same column, 1240px or the room beside the menu; measured on what is drawn, not on <main>
  const menu=d.querySelector('.ipomenu');
- if(menu&&w>=960){const want=Math.min(1240,w-60);
+ if(menu&&w>=960){const col=W.matchMedia('(hover:none)').matches?212:60;   // no mouse (a touch screen, or the check running online): the menu stays open
+  const want=Math.min(1240,w-col);
   const k=[...d.querySelectorAll('main *')].filter(e=>seen(e)&&!/absolute|fixed/.test(W.getComputedStyle(e).position)&&!e.closest('header,.banner,.bloghead,.scroll,.chips')   /* full-width bands */).map(e=>e.getBoundingClientRect()).filter(r=>r.width);
   const got=k.length?Math.round(Math.max(...k.map(r=>r.right))-Math.min(...k.map(r=>r.left))):0;
   if(got<want-70||got>want+2)bad.push('content is '+got+'px wide, the site width here is '+want+'px');
