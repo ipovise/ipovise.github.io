@@ -23,18 +23,18 @@ def a(u, t):
 
 PAGES = {
     "about": ("About ipovise", "What this site is and where its figures come from", [
-        ("One list of IPOs", "ipovise shows mainboard and SME IPOs in India: when they open and close, the price, the lot size, how much they are asked for, allotment and listing."),
-        ("Where the figures come from", "Dates, price, lot size, quota and subscription come from the stock exchange. They are refreshed about every two hours from 6 AM to 10 PM India time. Company details the exchange does not publish are added by hand."),
-        ("How reviews are made", "Reviews are written for upcoming IPOs, so not every IPO has one. Business, profit, use of money and risk details come from the company's prospectus. Reviews are prepared with software help, so please confirm important figures in the prospectus."),
-        ("Found a wrong figure?", f"Tell us on the {a('/contact/', 'Contact page')}. Please name the IPO and the figure. We never ask for your UPI PIN, OTP or password."),
-        ("Free to use", "Everything on ipovise is free to read. There is no sign-up and no paid section."),
-        ("No recommendations", "ipovise does not tell you to apply for or avoid any IPO. It puts the figures in one place so you can decide. ipovise is not SEBI registered. " + a('/disclaimer/', 'Read the disclaimer') + "."),
+        ("One list of IPOs", "ipovise lists mainboard and SME IPOs in India. You can see when each one opens and closes, its price, its lot size, how much it wants to raise, and its allotment and listing dates."),
+        ("Where the figures come from", "Dates, price, lot size, quota and subscription come from the stock exchange. We refresh them about every two hours, from 6 AM to 10 PM India time. We add the company details the exchange doesn't publish ourselves."),
+        ("How reviews are made", "We write reviews only for upcoming IPOs, so some IPOs don't have one. Business, profit, use of money and risk come from the company's prospectus. Software helps us draft the reviews, so please check the important figures against the prospectus yourself."),
+        ("Found a wrong figure?", f"Tell us on the {a('/contact/', 'Contact page')}. Include the IPO name and the figure. We will never ask for your UPI PIN, OTP or password."),
+        ("Free to use", "Everything here is free to read. There is no sign-up and no paid section."),
+        ("No recommendations", "We don't tell you to apply for or avoid any IPO. We put the figures in one place so you can decide. ipovise is not SEBI registered. " + a('/disclaimer/', 'Read the disclaimer') + "."),
     ]),
     "how-to-apply": ("How to apply for an IPO", "From application to listing, in five steps", [
-        ("What you need", "A PAN, a demat account with a broker, and a bank account with UPI in your own name."),
-        ("Apply", "In your broker app open the IPO section, pick the IPO, choose the number of lots, enter your UPI ID and submit. Some banks also let you apply in net banking. Use one application per PAN."),
-        ("Approve the money block", "Your UPI app gets a request. Approve it by 5:00 PM on the closing day. The money stays in your account but is blocked."),
-        ("Check your allotment", "On the allotment date, open the registrar's page and search with your PAN. Each IPO page on ipovise names the registrar. If you get no shares, the block is released."),
+        ("What you need", "A PAN, a demat account with a broker, and a bank account linked to UPI, in your own name."),
+        ("Apply", "Open the IPO section in your broker's app, pick the IPO, choose how many lots you want, enter your UPI ID and submit. Some banks also let you apply through net banking. Make only one application per PAN."),
+        ("Approve the money block", "Your UPI app will send a request. Approve it by 5:00 PM on the closing day. The money stays in your account, but it is blocked."),
+        ("Check your allotment", "On the allotment date, open the registrar's page and search with your PAN. Each IPO page on ipovise names its registrar. If you get no shares, the blocked money is released."),
         ("Listing day", "Allotted shares reach your demat account before listing. You can sell or keep them once trading starts."),
     ]),
     "disclaimer": ("Disclaimer", "Read this before you apply for any IPO", [
@@ -58,8 +58,8 @@ PAGES = {
         ("Also read", f"The {a('/disclaimer/', 'disclaimer')} is part of these terms."),
     ]),
     "contact": ("Contact", "We answer on Telegram", [
-        ("Questions and corrections", f"{a(HELP, 'Message us on Telegram')}. If a figure looks wrong, send the IPO name and what should be there."),
-        ("Stay safe", "Never send anyone your UPI PIN, OTP, password or demat login. We will not ask for them."),
+        ("Questions and corrections", f"{a(HELP, 'Message us on Telegram')}. If a figure looks wrong, send us the IPO name and what it should say."),
+        ("Stay safe", "Never share your UPI PIN, OTP, password or demat login with anyone. We will never ask for them."),
     ]),
     "404": ("Page not found", "That address has nothing on it", [
         ("Go to the list", f"{a('/', 'See all IPOs')}."),
