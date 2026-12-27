@@ -38,7 +38,8 @@ body.hasmenu .ipomenu{grid-column:1;grid-row:1/span 100;position:sticky;top:0;al
 body.hasmenu .ipomenu h3{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin:16px 8px 6px;font-weight:600}
 body.hasmenu .ipomenu h3:first-child{margin-top:0}
 body.hasmenu .ipomenu a{display:flex;margin:1px 0}
-body.hasmenu header,body.hasmenu .banner,body.hasmenu .bloghead{margin-left:0!important;margin-right:0!important}
+body.hasmenu>main,body.hasmenu>header,body.hasmenu>.banner,body.hasmenu>.bloghead,body.hasmenu>footer{width:100%!important;max-width:920px!important;margin-left:0!important;margin-right:auto!important;box-sizing:border-box}
+body.hasmenu header,body.hasmenu .banner,body.hasmenu .bloghead{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:24px!important;padding-right:24px!important;box-sizing:border-box}
 }
 </style>"""
 
