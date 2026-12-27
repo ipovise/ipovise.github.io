@@ -48,11 +48,16 @@ function look(d,w){const W=d.defaultView,bad=[],seen=e=>e.getClientRects().lengt
  const menu=d.querySelector('.ipomenu');
  if(menu&&w>=960){const col=W.matchMedia('(hover:none)').matches?212:60;   // no mouse (a touch screen, or the check running online): the menu stays open
   const want=Math.min(1240,w-col);
-  const k=[...d.querySelectorAll('main *')].filter(e=>seen(e)&&!/absolute|fixed/.test(W.getComputedStyle(e).position)&&!e.closest('header,.banner,.bloghead,.scroll,.chips')   /* full-width bands */).map(e=>e.getBoundingClientRect()).filter(r=>r.width);
+  const k=[...d.querySelectorAll('main *')].filter(e=>seen(e)&&!/absolute|fixed/.test(W.getComputedStyle(e).position)&&!e.closest('header,.banner,.bloghead,.scroll,.chips')&&!(d.body.classList.contains('review')&&(e.matches('.cover,.chap,nav')||e.querySelector('.wrap')))   /* full-width bands */).map(e=>e.getBoundingClientRect()).filter(r=>r.width);
   const got=k.length?Math.round(Math.max(...k.map(r=>r.right))-Math.min(...k.map(r=>r.left))):0;
   if(got<want-70||got>want+2)bad.push('content is '+got+'px wide, the site width here is '+want+'px');
   const foot=d.querySelector('body>footer>*'),left=k.length?Math.min(...k.map(r=>r.left)):0;
   if(foot&&Math.abs(foot.getBoundingClientRect().left-left)>40)bad.push('footer starts '+Math.round(foot.getBoundingClientRect().left-left)+'px away from the page content')
+  // the header's logo and right-hand links line up with the two edges of the content
+  const head=d.querySelector('body>header,main>header,.bloghead'),h=head?[...head.querySelectorAll('*')].filter(e=>seen(e)&&!e.children.length||e.matches('.brand')&&seen(e)).map(e=>e.getBoundingClientRect()).filter(r=>r.width):[];
+  if(h.length&&k.length){const l=Math.round(Math.min(...h.map(r=>r.left))-left),r=Math.round(Math.max(...k.map(r=>r.right))-Math.max(...h.map(r=>r.right)));
+   if(Math.abs(l)>40)bad.push('header starts '+l+'px away from the page content');
+   if(head.querySelector('.right')&&Math.abs(r)>40)bad.push('header links end '+r+'px short of the page content')}
   for(const e of d.querySelectorAll('main .post')){const x=e.getBoundingClientRect().width;if(x<want-70)bad.push(name(e)+': only '+Math.round(x)+'px of '+want+'px')}
   if(menu.getBoundingClientRect().width>61&&W.matchMedia('(hover:hover)').matches&&!menu.matches(':hover'))bad.push('side menu is not closed to icons')}
  const s=d.documentElement.scrollWidth-w;if(s>1)bad.push('page scrolls sideways by '+s+'px');
