@@ -7,28 +7,29 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 
-# (group, path, label, icon); a group of None starts a new group
+# (group, path, label, icon drawing on a 24x24 grid, thin line style); a new group name starts a heading
 LINKS = [
-    ("Markets", "/", "Home", "⌂"),
-    ("Markets", "/ipo/upcoming/", "Upcoming IPOs", "▤"),
-    ("Markets", "/ipo/sme/", "SME IPOs", "▤"),
-    ("Markets", "/ipo/calendar/", "Calendar", "▦"),
-    ("Markets", "/ipo/allotment/", "Allotment", "✓"),
-    ("Learn", "/blog/", "Blog", "✎"),
-    ("Learn", "/how-to-apply/", "How to apply", "?"),
-    ("Learn", "/about/", "About", "ⓘ"),
-    ("Tools", "/ipo/calculator/", "Lot calculator", "₹"),
-    ("Tools", "/ipo/subscription/", "Subscription status", "◎"),
-    ("Help", "/contact/", "Contact", "✉"),
-    ("Help", "/disclaimer/", "Disclaimer", "§"),
-    ("Help", "/privacy/", "Privacy", "⚿"),
-    ("Help", "/terms/", "Terms", "§"),
+    ("Markets", "/", "Home", '<path d="M4 10.5 12 4l8 6.500V20H4z"/><path d="M10 20v-5h4v5"/>'),
+    ("Markets", "/ipo/upcoming/", "Upcoming IPOs", '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.5 2"/>'),
+    ("Markets", "/ipo/sme/", "SME IPOs", '<path d="M4 9.5 5.5 4.5h13L20 9.500V20H4z"/><path d="M4 9.5h16M9.5 20v-5.500h5V20"/>'),
+    ("Markets", "/ipo/calendar/", "Calendar", '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/><path d="M8 14h2M14 14h2"/>'),
+    ("Markets", "/ipo/allotment/", "Allotment", '<circle cx="12" cy="12" r="8.5"/><path d="m8 12.5 2.8 2.8L16.2 9.500"/>'),
+    ("Learn", "/blog/", "Blog", '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M8 12.500h8M8 16h5"/>'),
+    ("Learn", "/how-to-apply/", "How to apply", '<rect x="5" y="4.500" width="14" height="16" rx="2.5"/><path d="M9 4.500h6M8.5 10l1.3 1.3L12 9M8.5 15.500l1.300 1.300L12 14.500M14 10.500h2M14 16h2"/>'),
+    ("Learn", "/about/", "About", '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/>'),
+    ("Tools", "/ipo/calculator/", "Lot calculator", '<rect x="5" y="3.500" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12.500h.2M12 12.500h.2M15.500 12.500h.2M8.5 16.500h.2M12 16.500h.2M15.500 16.500h.2"/>'),
+    ("Tools", "/ipo/subscription/", "Subscription status", '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8.500 16v-4M12 16V8M15.500 16v-6"/>'),
+    ("Help", "/contact/", "Contact", '<rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="m4.500 8 7.500 5.500L19.500 8"/>'),
+    ("Help", "/disclaimer/", "Disclaimer", '<path d="M12 4 21 19.500H3z"/><path d="M12 10v4M12 16.700v.2"/>'),
+    ("Help", "/privacy/", "Privacy", '<path d="M12 3.500 19 6v6c0 4.300-3 7-7 8.500-4-1.500-7-4.200-7-8.500V6z"/><path d="M12 10.500v4M12 10.500a1 1 0 1 0 .1 0"/>'),
+    ("Help", "/terms/", "Terms", '<path d="M6 3.500h8l4.500 4.500v12.500H6z"/><path d="M14 3.500V8h4.500M9 12.500h6M9 16h6"/>'),
 ]
 
 CSS = """<style id="ipomenu-css">
 .ipomenu{display:flex;gap:4px;overflow-x:auto;padding:10px 12px;border-bottom:1px solid #8883;background:inherit}
 .ipomenu a{display:flex;align-items:center;gap:8px;white-space:nowrap;padding:8px 10px;border-radius:8px;color:inherit;text-decoration:none;font-size:14px}
-.ipomenu a i{font-style:normal;width:18px;text-align:center;opacity:.8}
+.ipomenu a i{display:flex;width:21px;height:21px}
+.ipomenu a svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .ipomenu a[aria-current=page]{background:#12b76a;color:#fff;font-weight:700}
 .ipomenu h3{display:none}
 @media(min-width:960px){
@@ -70,7 +71,7 @@ def block(current):
             out.append(f"<h3>{g}</h3>")
             group = g
         aria = ' aria-current="page"' if href == current else ""
-        out.append(f'<a href="{href}"{aria}><i aria-hidden="true">{icon}</i><span>{label}</span></a>')
+        out.append(f'<a href="{href}"{aria}><i aria-hidden="true"><svg viewBox="0 0 24 24">{icon}</svg></i><span>{label}</span></a>')
     return '<aside class="ipomenu" aria-label="Site menu">' + "".join(out) + "</aside>"
 
 
