@@ -24,3 +24,6 @@ jobs:
           git commit -m "Update IPO pages"
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      # after publishing on purpose: a layout fault must not stop the IPO figures updating. A failed run is the alert.
+      - name: Check page layout
+        run: python3 check.py

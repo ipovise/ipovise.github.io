@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Opens every page in headless Chrome at phone, tablet and desktop widths and fails on broken layout:
+a box whose content spills out of it, boxes drawn on top of each other, sideways scroll, or a repeated id.
+
+    python3 check.py               every page
+    python3 check.py ipo/calculator   only pages whose path contains this
+"""
+import functools
+import http.server
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+WIDTHS = (375, 768, 1024, 1440)
+
+HARNESS = """<!DOCTYPE html><meta charset=utf-8><body><script>
+const PAGES=%s,WIDTHS=%s;
+const name=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\\s+/)[0]:'');
+function look(d,w){const W=d.defaultView,bad=[],seen=e=>e.getClientRects().length&&W.getComputedStyle(e).visibility!=='hidden';
+ for(const e of d.querySelectorAll('section,.c,.now,.strip>div,details,footer')){if(!seen(e)||W.getComputedStyle(e).overflow!=='visible')continue;
+  const h=e.scrollHeight-e.clientHeight,x=e.scrollWidth-e.clientWidth;
+  if(h>2)bad.push(name(e)+': content spills '+h+'px below its box');if(x>2)bad.push(name(e)+': content spills '+x+'px past its right side')}
+ for(const p of d.querySelectorAll('main,.one')){const k=[...p.children].filter(e=>seen(e)&&!/absolute|fixed|sticky/.test(W.getComputedStyle(e).position));
+  for(let i=1;i<k.length;i++){const a=k[i-1].getBoundingClientRect(),b=k[i].getBoundingClientRect();
+   if(Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>2)bad.push(name(k[i-1])+' and '+name(k[i])+' overlap')}}
+ const s=d.documentElement.scrollWidth-w;if(s>1)bad.push('page scrolls sideways by '+s+'px');
+ const ids={};for(const e of d.querySelectorAll('[id]'))ids[e.id]=(ids[e.id]||0)+1;
+ for(const i in ids)if(ids[i]>1)bad.push('id "'+i+'" is used '+ids[i]+' times');
+ return bad}
+(async()=>{const out=[];let n=0;
+ await Promise.all(WIDTHS.map(async w=>{const f=document.createElement('iframe');f.style.cssText='border:0;height:900px;width:'+w+'px';document.body.append(f);
+  for(const p of PAGES){const ok=await new Promise(done=>{const t=setTimeout(()=>done(false),15000);f.onload=()=>{clearTimeout(t);done(true)};f.src=p});
+   const d=f.contentDocument;if(!d||!d.querySelector('main')){out.push([p,w,'did not load']);continue}
+   await Promise.race([d.fonts.ready,new Promise(r=>setTimeout(r,2000))]);await new Promise(r=>setTimeout(r,100));
+   for(const b of look(d,d.documentElement.clientWidth))out.push([p,w,b]);n++;
+   fetch('/__at__?'+w+p)}
+  f.remove()}));
+ await fetch('/__done__',{method:'POST',body:JSON.stringify({n,out})})})();
+</script>"""
+
+
+def main():
+    want = sys.argv[1] if len(sys.argv) > 1 else ""
+    pages = ["/" + p.parent.relative_to(ROOT).as_posix().lstrip(".") for p in sorted(ROOT.rglob("index.html"))
+             if "<main" in p.read_text()]     # redirect pages have no <main>
+    pages = [p if p.endswith("/") else p + "/" for p in pages]
+    pages = [p for p in pages if want in p]
+    if not pages:
+        sys.exit(f"no page matches {want!r}")
+    chrome = next((c for c in (shutil.which("google-chrome"), "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+                   if c and Path(c).exists()), None)
+    if not chrome:
+        sys.exit("Google Chrome was not found, so nothing was checked")
+    result, finished = {}, threading.Event()
+
+    class Server(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            if self.path.startswith("/__at__"):
+                self.send_response(204)
+                return self.end_headers()
+            if self.path != "/__check__":
+                return super().do_GET()
+            body = (HARNESS % (json.dumps(pages), json.dumps(WIDTHS))).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):
+            result.update(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+            self.send_response(204)
+            self.end_headers()
+            finished.set()
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Server, directory=str(ROOT)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        # visit counting is blocked so the check does not show up as visitors
+        browser = subprocess.Popen([chrome, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={profile}",
+                                    "--window-size=1600,1000",
+                                    "--host-resolver-rules=MAP *.cloudflareinsights.com 0.0.0.0", f"http://127.0.0.1:{server.server_port}/__check__"],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        finished.wait(900)
+        browser.terminate()
+        browser.wait(30)
+    server.shutdown()
+    if not result:
+        sys.exit("the check did not finish, so nothing is proven")
+    for page, width, what in result["out"]:
+        print(f"{page}  at {width}px  {what}")
+    print(f"checked {len(pages)} pages at {len(WIDTHS)} widths: {len(result['out'])} problems")
+    sys.exit(1 if result["out"] else 0)
+
+
+if __name__ == "__main__":
+    main()
