@@ -7,12 +7,15 @@ plain lines), and quota rows [group, note, shares] with quota_src (or quota_note
 import os, datetime as dt
 import hashlib
 import html
+import http.client
 import json
 import re
 import shutil
 import subprocess
 import tempfile
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -977,12 +980,25 @@ def llms(kept):
             + ("\n## IPO reviews\n\n" + reviews if reviews else ""))
 
 
+def fetch_feed(waits=(5, 15, 30, 60)):
+    """Read the data file, waiting and trying again when the server is briefly busy or the line drops."""
+    for wait in (*waits, None):
+        try:
+            with urllib.request.urlopen(f"{SRC}?t={int(dt.datetime.now().timestamp())}", timeout=60) as res:
+                return json.load(res)
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            refused = isinstance(e, urllib.error.HTTPError) and e.code < 500 and e.code != 429
+            if refused or wait is None:
+                raise
+            print(f"data fetch failed ({e}), trying again in {wait}s")
+            time.sleep(wait)
+
+
 def main():
     if len(sys.argv) > 1:
         feed = json.loads(Path(sys.argv[1]).read_text())
     else:
-        with urllib.request.urlopen(f"{SRC}?t={int(dt.datetime.now().timestamp())}", timeout=60) as res:
-            feed = json.load(res)
+        feed = fetch_feed()
     if not feed.get("ipos"):
         sys.exit("no IPOs in the data: nothing changed")
     out = ROOT / "ipo"
