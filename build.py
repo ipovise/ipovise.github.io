@@ -427,7 +427,7 @@ def review_page(html, r, slug_):
              ("One lot", money(price * lot) if price and lot else gone),
              ("Issue size", f"₹{r['size']:,.2f}".rstrip("0").rstrip(".") + " cr" if r.get("size") else gone),
              ("Subscribed", f"{r['sub']:.2f}x" if r.get("sub") is not None else gone)]
-    cover = (f'<div class="cover"><div class="wrap"><div class="head"><div><h1>{esc(meta["heading"])}</h1><p class="lead">{esc(meta["intro"])}</p>{JOIN}</div>'
+    cover = (f'<div class="cover"><div class="wrap"><div class="head"><div>{mark(r["slug"], r["name"], " lg-x")}<h1>{esc(meta["heading"])}</h1><p class="lead">{esc(meta["intro"])}</p>{JOIN}</div>'
              f'<div class="shot">{art}</div></div><div class="stats">'
              + "".join(f'<div class="stat"><small>{k}</small><b>{v}</b></div>' for k, v in stats) + "</div></div></div>")
     ids = re.findall(r'<section id="(\w+)"', chapters)
