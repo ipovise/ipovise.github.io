@@ -617,7 +617,7 @@ def page(r, co, chrome):
     missing = "This has not been published for this IPO yet"
     company = [("Company website", link(web, esc(webname)) if web else dash("The exchange does not publish company websites and this one has not been added yet")),
                ("Lead manager" + ("s" if len(lead) > 1 else ""), "<br>".join(esc(short(x)) for x in lead) if lead else dash(missing))]
-    for label, key in (("Full prospectus", "rhp"), ("Price ratios", "ratios"), ("Big investors who bought early", "anchor_doc")):
+    for label, key in (("Full prospectus", "rhp"), ("Price ratios", "ratios"), ("Anchor investors", "anchor_doc")):
         doc = url(r.get(key)) or url(co.get(key))
         lines = co.get(key + "_text")
         company.append((label, link(doc, "Download from NSE" if "nseindia" in doc else "Download") if doc
@@ -992,8 +992,9 @@ def subscription(kept, chrome):
     def row(r):
         total, cats = r.get("sub"), groups(r)
         width = min(100, max(2, math.log10(1 + total) / math.log10(301) * 100)) if total else 0
-        fig = f"{total:.2f}×" if total else "<small>No bids yet</small>"
-        none = "No bids yet" if not total else "Not published"
+        missing = "Not published" if r["close"] < today else "No figure yet"
+        fig = f"{total:.2f}×" if total else f"<small>{missing}</small>"
+        none = "Not published" if total else missing
         cell = lambda label, value: f"<div><small>{label}</small>{value}</div>"
         cells = "".join(f'<div class="sx-g"><small>{n}</small>{f"{cats[k]:.2f}×" if cats.get(k) is not None else none}</div>'
                         for k, n in (("qib", "QIB"), ("nii", "NII"), ("retail", "Retail")))
