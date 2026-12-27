@@ -20,12 +20,14 @@ body.hasmenu .ipomenu:hover a span,body.hasmenu .ipomenu:has(:focus-visible) a s
 body.hasmenu>main,body.hasmenu>footer{width:100%!important;max-width:1240px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
 body.hasmenu>footer{padding-left:24px!important;padding-right:24px!important}
 body.hasmenu>header,body.hasmenu>.banner,body.hasmenu>.bloghead{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:max(24px,calc((100% - 1192px)/2))!important;padding-right:max(24px,calc((100% - 1192px)/2))!important;box-sizing:border-box}
+body.hasmenu:not(.review) main>header,body.hasmenu main>.banner,body.hasmenu main>.bloghead{margin-left:calc(50% - 50vw + 30px)!important;margin-right:calc(50% - 50vw + 30px)!important;padding-left:max(24px,calc((100vw - 1252px)/2))!important;padding-right:max(24px,calc((100vw - 1252px)/2))!important}
 body.hasmenu.review>main{max-width:none!important}
 body.hasmenu.review main>header{padding-left:max(16px,calc((100% - 1208px)/2))!important;padding-right:max(16px,calc((100% - 1208px)/2))!important}
 body.hasmenu .wrap,body.hasmenu .top,body.hasmenu .after,body.hasmenu .morelive,body.hasmenu .post{max-width:1240px!important}
 }
 /* no mouse to hover with: a wide touch screen keeps the menu open */
 @media(min-width:960px) and (hover:none){
+body.hasmenu:not(.review) main>header,body.hasmenu main>.banner,body.hasmenu main>.bloghead{margin-left:calc(50% - 50vw + 106px)!important;margin-right:calc(50% - 50vw + 106px)!important;padding-left:max(24px,calc((100vw - 1404px)/2))!important;padding-right:max(24px,calc((100vw - 1404px)/2))!important}
 body.hasmenu{grid-template-columns:212px minmax(0,1fr)}
 body.hasmenu .ipomenu{width:212px}
 body.hasmenu .ipomenu h3{opacity:.6}

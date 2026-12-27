@@ -58,6 +58,8 @@ function look(d,w){const W=d.defaultView,bad=[],seen=e=>e.getClientRects().lengt
   if(h.length&&k.length){const l=Math.round(Math.min(...h.map(r=>r.left))-left),r=Math.round(Math.max(...k.map(r=>r.right))-Math.max(...h.map(r=>r.right)));
    if(Math.abs(l)>40)bad.push('header starts '+l+'px away from the page content');
    if(head.querySelector('.right')&&Math.abs(r)>40)bad.push('header links end '+r+'px short of the page content')}
+  // a full-width band must stop at the menu (10px spare: 100vw counts the scrollbar, which puts half of it under the menu)
+  for(const e of d.querySelectorAll('header,.banner,.bloghead'))if(seen(e)&&e.getBoundingClientRect().left<menu.getBoundingClientRect().right-10)bad.push(name(e)+': slides '+Math.round(menu.getBoundingClientRect().right-e.getBoundingClientRect().left)+'px under the side menu')
   for(const e of d.querySelectorAll('main .post')){const x=e.getBoundingClientRect().width;if(x<want-70)bad.push(name(e)+': only '+Math.round(x)+'px of '+want+'px')}
   if(menu.getBoundingClientRect().width>61&&W.matchMedia('(hover:hover)').matches&&!menu.matches(':hover'))bad.push('side menu is not closed to icons')}
  const s=d.documentElement.scrollWidth-w;if(s>1)bad.push('page scrolls sideways by '+s+'px');
