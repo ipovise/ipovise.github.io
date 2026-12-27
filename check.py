@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Opens every page in headless Chrome at phone, tablet and desktop widths and fails on broken layout:
-a box whose content spills out of it, boxes drawn on top of each other, sideways scroll, or a repeated id.
+a box whose content spills out of it, boxes drawn on top of each other, sideways scroll, a repeated id,
+a button jammed against text, or a link that looks like plain text.
 
     python3 check.py               every page
     python3 check.py ipo/calculator   only pages whose path contains this
@@ -28,6 +29,20 @@ function look(d,w){const W=d.defaultView,bad=[],seen=e=>e.getClientRects().lengt
  for(const p of d.querySelectorAll('main,.one')){const k=[...p.children].filter(e=>seen(e)&&!/absolute|fixed|sticky/.test(W.getComputedStyle(e).position));
   for(let i=1;i<k.length;i++){const a=k[i-1].getBoundingClientRect(),b=k[i].getBoundingClientRect();
    if(Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>2)bad.push(name(k[i-1])+' and '+name(k[i])+' overlap')}}
+ for(const e of d.querySelectorAll('details'))e.open=true;
+ // a filled button needs air around it: nothing in the same box may sit closer than 8px above or below
+ for(const a of d.querySelectorAll('main a,main button')){const s=W.getComputedStyle(a);
+  if(!seen(a)||/rgba\\(.*, 0\\)|transparent/.test(s.backgroundColor)||parseFloat(s.paddingLeft)<12)continue;
+  const r=a.getBoundingClientRect(),box=a.closest('section,details,.c,main'),t=d.createTreeWalker(box,4);
+  for(let n=t.nextNode();n;n=t.nextNode()){if(!n.textContent.trim()||a.contains(n)||!seen(n.parentElement)||n.parentElement.offsetWidth===1)continue;   // 1px wide: for screen readers only
+   const g=d.createRange();g.selectNodeContents(n);
+   const hit=[...g.getClientRects()].find(q=>Math.min(q.right,r.right)-Math.max(q.left,r.left)>2&&Math.max(q.top-r.bottom,r.top-q.bottom)<8);
+   if(hit){bad.push(name(box)+': button "'+a.textContent.trim()+'" is jammed against "'+n.textContent.trim().slice(0,30)+'"');break}}}
+ // a link inside a sentence or note must look like one: black or grey without an underline does not
+ const grey=c=>{const v=c.match(/[0-9.]+/g).slice(0,3).map(Number);return Math.max(...v)-Math.min(...v)<40};
+ for(const a of d.querySelectorAll('main section p a,main .pan p a')){const s=W.getComputedStyle(a);
+  if(seen(a)&&s.textDecorationLine==='none'&&grey(s.color)&&/rgba\\(.*, 0\\)|transparent/.test(s.backgroundColor)&&!parseFloat(s.borderTopWidth))
+   bad.push(name(a.closest('section,details'))+': link "'+a.textContent.trim().slice(0,40)+'" looks like plain text')}
  const s=d.documentElement.scrollWidth-w;if(s>1)bad.push('page scrolls sideways by '+s+'px');
  const ids={};for(const e of d.querySelectorAll('[id]'))ids[e.id]=(ids[e.id]||0)+1;
  for(const i in ids)if(ids[i]>1)bad.push('id "'+i+'" is used '+ids[i]+' times');
