@@ -1,0 +1,14 @@
+name: Check page layout on push
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # rebuilt first so a change to build.py is judged even if the pages were not regenerated; nothing is saved
+      - run: python3 build.py
+      - run: python3 check.py
