@@ -32,15 +32,30 @@ CSS = """<style id="ipomenu-css">
 .ipomenu a[aria-current=page]{background:#12b76a;color:#fff;font-weight:700}
 .ipomenu h3{display:none}
 @media(min-width:960px){
-body.hasmenu{display:grid;grid-template-columns:212px minmax(0,1fr)}
+body.hasmenu{display:grid;grid-template-columns:60px minmax(0,1fr)}
 body.hasmenu>*:not(.ipomenu):not(script):not(canvas){grid-column:2;min-width:0}
-body.hasmenu .ipomenu{grid-column:1;grid-row:1/span 100;position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;overflow-x:hidden;display:block;border-bottom:0;border-right:1px solid #8883;padding:18px 12px}
-body.hasmenu .ipomenu h3{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin:16px 8px 6px;font-weight:600}
+body.hasmenu .ipomenu{grid-column:1;grid-row:1/span 100;position:sticky;top:0;align-self:start;z-index:30;box-sizing:border-box;width:60px;height:100vh;overflow-y:auto;overflow-x:hidden;display:block;padding:18px 8px;border-bottom:0;border-right:1px solid #8883;background:var(--page,var(--bg,#fff));transition:width .18s ease .08s}
+body.hasmenu .ipomenu h3{display:block;white-space:nowrap;font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:0;margin:16px 8px 6px;font-weight:600}
 body.hasmenu .ipomenu h3:first-child{margin-top:0}
-body.hasmenu .ipomenu a{display:flex;margin:1px 0}
-body.hasmenu>main,body.hasmenu>header,body.hasmenu>.banner,body.hasmenu>.bloghead,body.hasmenu>footer{width:100%!important;max-width:920px!important;margin-left:0!important;margin-right:auto!important;box-sizing:border-box}
-body.hasmenu header,body.hasmenu .banner,body.hasmenu .bloghead{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:24px!important;padding-right:24px!important;box-sizing:border-box}
+body.hasmenu .ipomenu a{display:flex;margin:1px 0;overflow:hidden}
+body.hasmenu .ipomenu a i{flex:none}
+body.hasmenu .ipomenu a span{opacity:0;transition:opacity .15s}
+body.hasmenu .ipomenu:hover,body.hasmenu .ipomenu:has(:focus-visible){width:212px;box-shadow:8px 0 24px #0002}
+body.hasmenu .ipomenu:hover h3,body.hasmenu .ipomenu:has(:focus-visible) h3{opacity:.6}
+body.hasmenu .ipomenu:hover a span,body.hasmenu .ipomenu:has(:focus-visible) a span{opacity:1}
+body.hasmenu>main,body.hasmenu>footer{width:100%!important;max-width:1240px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+body.hasmenu>footer{padding-left:24px!important;padding-right:24px!important}
+body.hasmenu>header,body.hasmenu>.banner,body.hasmenu>.bloghead{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:max(24px,calc((100% - 1192px)/2))!important;padding-right:max(24px,calc((100% - 1192px)/2))!important;box-sizing:border-box}
+body.hasmenu .wrap,body.hasmenu .top,body.hasmenu .after,body.hasmenu .morelive,body.hasmenu .post{max-width:1240px!important}
 }
+/* no mouse to hover with: a wide touch screen keeps the menu open */
+@media(min-width:960px) and (hover:none){
+body.hasmenu{grid-template-columns:212px minmax(0,1fr)}
+body.hasmenu .ipomenu{width:212px}
+body.hasmenu .ipomenu h3{opacity:.6}
+body.hasmenu .ipomenu a span{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){.ipomenu,.ipomenu a span{transition:none!important}}
 </style>"""
 
 
@@ -51,7 +66,7 @@ def block(current):
             out.append(f"<h3>{g}</h3>")
             group = g
         aria = ' aria-current="page"' if href == current else ""
-        out.append(f'<a href="{href}"{aria}><i aria-hidden="true">{icon}</i>{label}</a>')
+        out.append(f'<a href="{href}"{aria}><i aria-hidden="true">{icon}</i><span>{label}</span></a>')
     return '<aside class="ipomenu" aria-label="Site menu">' + "".join(out) + "</aside>"
 
 

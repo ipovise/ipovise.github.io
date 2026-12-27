@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Opens every page in headless Chrome at phone, tablet and desktop widths and fails on broken layout:
 a box whose content spills out of it, boxes drawn on top of each other, sideways scroll, a repeated id,
-a button jammed against text, or a link that looks like plain text.
+a button jammed against text, a link that looks like plain text, or, on a desktop, a page narrower than
+the site width (1240px).
 
     python3 check.py               every page
     python3 check.py ipo/calculator   only pages whose path contains this
@@ -17,7 +18,7 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-WIDTHS = (375, 768, 1024, 1440)
+WIDTHS = (375, 768, 1024, 1280, 1440, 1710)
 
 HARNESS = """<!DOCTYPE html><meta charset=utf-8><body><script>
 const PAGES=%s,WIDTHS=%s;
@@ -43,6 +44,16 @@ function look(d,w){const W=d.defaultView,bad=[],seen=e=>e.getClientRects().lengt
  for(const a of d.querySelectorAll('main section p a,main .pan p a')){const s=W.getComputedStyle(a);
   if(seen(a)&&s.textDecorationLine==='none'&&grey(s.color)&&/rgba\\(.*, 0\\)|transparent/.test(s.backgroundColor)&&!parseFloat(s.borderTopWidth))
    bad.push(name(a.closest('section,details'))+': link "'+a.textContent.trim().slice(0,40)+'" looks like plain text')}
+ // desktop: every page fills the same column, 1240px or the room beside the menu; measured on what is drawn, not on <main>
+ const menu=d.querySelector('.ipomenu');
+ if(menu&&w>=960){const want=Math.min(1240,w-60);
+  const k=[...d.querySelectorAll('main *')].filter(e=>seen(e)&&!/absolute|fixed/.test(W.getComputedStyle(e).position)&&!e.closest('header,.banner,.bloghead,.scroll,.chips')   /* full-width bands */).map(e=>e.getBoundingClientRect()).filter(r=>r.width);
+  const got=k.length?Math.round(Math.max(...k.map(r=>r.right))-Math.min(...k.map(r=>r.left))):0;
+  if(got<want-70||got>want+2)bad.push('content is '+got+'px wide, the site width here is '+want+'px');
+  const foot=d.querySelector('body>footer>*'),left=k.length?Math.min(...k.map(r=>r.left)):0;
+  if(foot&&Math.abs(foot.getBoundingClientRect().left-left)>40)bad.push('footer starts '+Math.round(foot.getBoundingClientRect().left-left)+'px away from the page content')
+  for(const e of d.querySelectorAll('main .post')){const x=e.getBoundingClientRect().width;if(x<want-70)bad.push(name(e)+': only '+Math.round(x)+'px of '+want+'px')}
+  if(menu.getBoundingClientRect().width>61&&W.matchMedia('(hover:hover)').matches&&!menu.matches(':hover'))bad.push('side menu is not closed to icons')}
  const s=d.documentElement.scrollWidth-w;if(s>1)bad.push('page scrolls sideways by '+s+'px');
  const ids={};for(const e of d.querySelectorAll('[id]'))ids[e.id]=(ids[e.id]||0)+1;
  for(const i in ids)if(ids[i]>1)bad.push('id "'+i+'" is used '+ids[i]+' times');
@@ -100,7 +111,7 @@ def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
         # visit counting is blocked so the check does not show up as visitors
         browser = subprocess.Popen([chrome, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={profile}",
-                                    "--window-size=1600,1000",
+                                    "--window-size=1800,1000",
                                     "--host-resolver-rules=MAP *.cloudflareinsights.com 0.0.0.0", f"http://127.0.0.1:{server.server_port}/__check__"],
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         finished.wait(900)
