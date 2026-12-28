@@ -1,7 +1,7 @@
 name: Update IPO pages
 on:
   schedule:
-    - cron: "45 0-16/2 * * *"   # every 2 hours, about 6 AM to 10 PM India time
+    - cron: "7,37 0-16 * * *"   # every 30 minutes, about 5:30 AM to 10 PM India time (GitHub drops some runs)
   workflow_dispatch:
 permissions:
   contents: write
