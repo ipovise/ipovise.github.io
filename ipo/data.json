@@ -46,7 +46,7 @@
 "anjali-labtech": {
 "allot": "2026-12-23",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_ANJALILAB.zip",
-"at": "2026-12-24T14:05+05:30",
+"at": "2026-12-28T12:05+05:30",
 "cats": {
 "nii": 121.03167635639672,
 "qib": 226.58234112,
@@ -59,6 +59,7 @@
 "Axis Capital Limited"
 ],
 "list": "2026-12-28",
+"listed_pct": 49.8,
 "lot": 27,
 "low": 512.0,
 "name": "Anjali Labtech",
@@ -103,9 +104,10 @@
 },
 "apar-advertisers": {
 "allot": "2026-12-23",
-"at": "2026-12-24T14:05+05:30",
+"at": "2026-12-28T12:05+05:30",
 "close": "2026-12-22",
 "list": "2026-12-28",
+"listed_pct": 6.7,
 "lot": 1600,
 "name": "Apar Advertisers",
 "open": "2026-12-18",
@@ -319,7 +321,11 @@
 },
 "conceptia-technologies": {
 "allot": "2026-12-31",
-"at": "2026-12-24T14:05+05:30",
+"at": "2026-12-28T12:05+05:30",
+"cats": {
+"nii": 0.0,
+"qib": 0.0
+},
 "close": "2026-12-30",
 "list": "2027-01-04",
 "lot": 1600,
@@ -330,6 +336,7 @@
 "size": 21.07,
 "slug": "conceptia-technologies",
 "sme": true,
+"sub": 3.65,
 "symbol": "CONCEPTIA"
 },
 "dasra-healthcare": {
@@ -895,7 +902,12 @@
 "oswal-cables": {
 "allot": "2026-12-31",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_OSWALCABLE.zip",
-"at": "2026-12-24T18:05+05:30",
+"at": "2026-12-28T12:05+05:30",
+"cats": {
+"nii": 0.13054333582927743,
+"qib": 0.0,
+"retail": 0.27032792694015084
+},
 "close": "2026-12-30",
 "face": 5.0,
 "lead": [
@@ -905,6 +917,23 @@
 "lot": 141,
 "low": 100.0,
 "name": "Oswal Cables",
+"offers": [
+[
+"1",
+"Qualified Institutional Buyers(QIBs)",
+8317953.0
+],
+[
+"2",
+"Non Institutional Investors",
+6410400.0
+],
+[
+"3",
+"Retail Individual Investors(RIIs)",
+14957600.0
+]
+],
 "open": "2026-12-28",
 "price": 106.0,
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_OSWALCABLE.zip",
@@ -914,6 +943,17 @@
 "size_text": "Initial Public offer comprising of Fresh issue aggregating up to Rs. 3,000.00 million and Offer for Sale of up to 12,736,000 Equity shares (Anchor Allocation portion of 1,23,11,365 Equity Shares)",
 "slug": "oswal-cables",
 "sme": false,
+"split": {
+"big": [
+4273600.0,
+0.10105835829277424
+],
+"small": [
+2136800.0,
+0.18951329090228378
+]
+},
+"sub": 0.1643973498172688,
 "symbol": "OSWALCABLE"
 },
 "oyo": {
@@ -949,7 +989,7 @@
 "sagar-defence-engineering": {
 "allot": "2026-12-28",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_SDE.zip",
-"at": "2026-12-24T20:05+05:30",
+"at": "2026-12-28T12:05+05:30",
 "cats": {
 "nii": 1.7274334502828035,
 "qib": 1.395779471867234,
@@ -994,7 +1034,7 @@
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_SDE.zip",
 "registrar": "MUFG Intime India Private Limited",
 "rhp": "https://nsearchives.nseindia.com/content/ipo/RHP_SDE.zip",
-"size": 3409.29,
+"size": 3409.5,
 "size_text": "Initial Public offering comprising of Fresh issue aggregating up to Rs. 12,000 million and Offer for sale aggregating up to Rs. 22,095 million (Including Eligible Employee Reservation portion aggregating up to Rs. 22.50 million and Anchor reservation portion of 153,905,452 Equity Shares)",
 "slug": "sagar-defence-engineering",
 "sme": false,
@@ -1035,7 +1075,12 @@
 },
 "shriram-food-industry": {
 "allot": "2026-12-31",
-"at": "2026-12-24T14:05+05:30",
+"at": "2026-12-28T12:05+05:30",
+"cats": {
+"nii": 1.9930378917005376,
+"qib": 7.821749049429658,
+"retail": 0.14111461162411731
+},
 "close": "2026-12-30",
 "face": 10.0,
 "lead": [
@@ -1045,6 +1090,28 @@
 "lot": 260,
 "low": 52.0,
 "name": "Shriram Food Industry",
+"offers": [
+[
+"1",
+"Qualified Institutional Buyers(QIBs)",
+263000.0
+],
+[
+"2",
+"Non Institutional Investors",
+7627000.0
+],
+[
+"3",
+"Retail Individual Investors(RIIs)",
+18410000.0
+],
+[
+"4",
+"Employees",
+100000.0
+]
+],
 "open": "2026-12-28",
 "price": 57.0,
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_SFIL.zip",
@@ -1054,6 +1121,17 @@
 "size_text": "Initial Public offer comprising of Fresh issue up to 2,12,00,000 Equity Shares and Offer for Sale upto 52,00,000 Equity Shares (Including Employee Reservation upto 1,00,000 Equity Shares)",
 "slug": "shriram-food-industry",
 "sme": false,
+"split": {
+"big": [
+5084667.0,
+2.865147314465234
+],
+"small": [
+2542333.0,
+0.24881870313605653
+]
+},
+"sub": 0.7534090909090909,
 "symbol": "SFIL"
 },
 "sillverton-industries": {
@@ -1324,7 +1402,12 @@
 "transline-technologies": {
 "allot": "2026-12-31",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_TRANSLINE.zip",
-"at": "2026-12-24T20:05+05:30",
+"at": "2026-12-28T12:05+05:30",
+"cats": {
+"nii": 1.5611911599707666,
+"qib": 0.3262674860266189,
+"retail": 0.2676861316122657
+},
 "close": "2026-12-30",
 "face": 2.0,
 "lead": [
@@ -1334,6 +1417,23 @@
 "lot": 56,
 "low": 252.0,
 "name": "Transline Technologies",
+"offers": [
+[
+"1",
+"Qualified Institutional Buyers(QIBs)",
+3238300.0
+],
+[
+"2",
+"Non Institutional Investors",
+2428725.0
+],
+[
+"3",
+"Retail Individual Investors(RIIs)",
+5667025.0
+]
+],
 "open": "2026-12-28",
 "price": 265.0,
 "ratios": "https://nsearchives.nseindia.com/content/ipo/RATIOS_TRANSLINE.zip",
@@ -1343,6 +1443,17 @@
 "size_text": "Initial Public Offering comprising of Offer of sale up to 16,191,500 Equity Shares. (Including Anchor allocation portion of 48,57,450 Equity Shares)",
 "slug": "transline-technologies",
 "sme": false,
+"split": {
+"big": [
+1619150.0,
+2.1515288886143966
+],
+"small": [
+809575.0,
+0.38051570268350676
+]
+},
+"sub": 0.5616033103789025,
 "symbol": "TRANSLINE"
 },
 "ujin-pharma": {
