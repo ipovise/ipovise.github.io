@@ -63,14 +63,16 @@ main.al h2{font-size:16px;margin:22px 0 8px}input#q{width:100%;max-width:420px;b
 """
 
 JS = """const $=i=>document.getElementById(i),B=document.body.dataset;
-const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+const ist=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),today=ist();
+const roll=()=>{if(ist()!==today&&!/INPUT|SELECT/.test(document.activeElement.tagName))location.reload()};
+setInterval(roll,6e4);addEventListener('visibilitychange',roll);
 const gap=d=>Math.round((Date.parse(d)-Date.parse(today))/864e5),days=n=>n===1?'1 day':n+' days';
 const long=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
 function now(){const o=B.open,c=B.close,a=B.allot,l=B.list;let st='Closed',t,big,d='';
  if(today<o){st='Upcoming';t='Applications open in';big=days(gap(o));d=long(o)}
  else if(today<=c){st='Open';t='Applications close';big=gap(c)?'in '+days(gap(c)):'today';d=long(c)}
  else if(a&&today<=a){t='Allotment';big=gap(a)?'in '+days(gap(a)):'today';d=long(a)}
- else if(l&&today<l){t='Listing';big='in '+days(gap(l));d=long(l)}
+ else if(l&&(today<l||(today===l&&!B.gain))){t='Listing';big=gap(l)?'in '+days(gap(l)):'today';d=long(l)}
  else if(l){st='Listed';t='Listing result';big=B.gain?(+B.gain>0?'+':'')+B.gain+'%':'Listed';d=B.gain?'Against the issue price, on '+long(l):'Listed on '+long(l)}
  else{t='Applications';big='Closed';d='Listing date is not announced yet'}
  $('st').textContent=st;$('st').className=st==='Open'?'live':'';$('when').textContent=t;$('big').textContent=big;$('date').textContent=d;
@@ -289,6 +291,14 @@ def quota_added(r, co):
             f"The exchange does not publish this quota here. These share counts are from {esc(co.get('quota_src', 'a public IPO listing'))}; value counted at {money(price)}. Check the prospectus.")
     return ('<div class="scroll"><table class="quota"><thead><tr><th>Group</th><th>Share</th><th>Shares offered</th><th>Value</th></tr></thead><tbody>'
             + body + f'</tbody></table></div><p class="stamp">{foot}</p>')
+
+
+GONE = set()     # pages whose IPO the data source no longer lists, filled by main()
+NO_SOURCE = "Our data source does not list this IPO at present, so its demand figure is not shown. Check it on BSE or NSE."
+
+
+def open_but_gone(r):
+    return r["slug"] in GONE and r["open"] <= dt.datetime.now(IST).date().isoformat() <= r["close"]
 
 
 def groups(r):
@@ -570,11 +580,12 @@ def page(r, co, chrome):
     facts = []
     if o:
         facts.append(f"{esc(name)} IPO opens on {day(o, '%-d %B')} and closes on {day(c, '%-d %B')}.")
-    listed = bool(l) and l < dt.datetime.now(IST).date().isoformat()
+    now_day = dt.datetime.now(IST).date().isoformat()
+    listed = bool(l) and (l < now_day or (l == now_day and r.get("listed_pct") is not None))
     if listed:
         facts = [f"{esc(name)} IPO opened on {day(o, '%-d %B')} and closed on {day(c, '%-d %B')}. The shares listed on {day(l, '%-d %B')}."]
     elif a and l:
-        facts.append(f"Allotment is expected on {day(a, '%-d %B')} and listing on {day(l, '%-d %B')}.")
+        facts.append(f"The allotment date is {day(a, '%-d %B')} and the listing date is {day(l, '%-d %B')}.")
     steps = "".join(f'<li data-d="{d or "9999"}"><span>{t}</span><b>{day(d) if d else dash(t + " date is not announced yet")}</b><small>{day(d, "%a") if d else ""}</small></li>'
                     for t, d in (("Opens", o), ("Closes", c), ("Allotment", a), ("Listing", l)))
     strip = [("Price band" if low and price and low < price else "Price", band or dash("Price not announced yet")),
@@ -601,7 +612,7 @@ def page(r, co, chrome):
         stamp = f'The mark is 1x, where every share on offer has been asked for. Updated {dt.datetime.fromisoformat(r["at"]).strftime("%-d %B, %-I:%M %p")}.'
         section("s", "Subscription", "Subscription" + (" so far" if dt.date.fromisoformat(c) >= dt.datetime.now(IST).date() else ""), times + b + f'<p class="stamp">{stamp}</p><p class="small"><a href="/ipo/subscription/">Subscription status of all IPOs</a></p>')
     else:
-        section("s", "Subscription", "Subscription", "<p>" + ("Applications have not opened yet." if dt.datetime.now(IST).date().isoformat() < o else "No demand figure is published for this IPO.") + '</p><p class="small"><a href="/ipo/subscription/">Subscription status of all IPOs</a></p>')
+        section("s", "Subscription", "Subscription", "<p>" + ("Applications have not opened yet." if dt.datetime.now(IST).date().isoformat() < o else NO_SOURCE if open_but_gone(r) else "No demand figure is published for this IPO.") + '</p><p class="small"><a href="/ipo/subscription/">Subscription status of all IPOs</a></p>')
     if plan and not trust(r):
         row = lambda t, n: (f"{t}<small>{n} lot{'s' if n > 1 else ''}, {inr(n * lot)} shares</small>", money(n * plan[0]))
         _, smallest, retail, big = plan
@@ -645,7 +656,7 @@ def page(r, co, chrome):
     if plan:
         faq.append((f"What is the minimum amount for the {ipo}?", f"{money(plan[0] * plan[1])}, which is {plan[1]} lot{'s' if plan[1] > 1 else ''} of {inr(lot)} shares at {money(price)}."))
     faq.append((f"When is the {ipo} allotment?", f"Allotment {'was due' if a < today_ else 'is expected'} on {day(a, '%-d %B %Y')}. Check it on the registrar's page using your PAN." if a else "The allotment date is not announced yet."))
-    faq.append((f"When is the {ipo} listing date?", f"{'Shares started trading' if listed else 'Listing is expected'} on {day(l, '%-d %B %Y')}." if l else "The listing date is not announced yet."))
+    faq.append((f"When is the {ipo} listing date?", f"{'Shares started trading on' if listed else 'The listing date is'} {day(l, '%-d %B %Y')}." if l else "The listing date is not announced yet."))
     section("f", "Questions", "Common questions", "".join(f"<details><summary>{esc(q_)}</summary><p>{esc(a_)}</p></details>" for q_, a_ in faq))
 
     title = page_title(name)
@@ -761,7 +772,7 @@ def calculator(kept, chrome):
 
 
 ALLOT_JS = """(()=>{const t=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),$=i=>document.getElementById(i),next=$('next'),past=$('past');
-[...next.querySelectorAll('details')].filter(d=>d.dataset.a<t).reverse().forEach(d=>{d.querySelector('.al-due').textContent='was due';past.querySelector('.al-list').prepend(d)});
+[...next.querySelectorAll('details')].filter(d=>d.dataset.a<t).forEach(d=>{d.querySelector('.al-due').textContent='was due';past.querySelector('.al-list').prepend(d)});
 const q=$('q'),find=()=>{const v=q.value.trim().toLowerCase();let n=0;[next,past].forEach(s=>{let k=0;s.querySelectorAll('details').forEach(d=>{d.hidden=!d.dataset.n.includes(v);if(!d.hidden)k++});s.hidden=!k;n+=k});$('none').hidden=!!n};
 q.hidden=false;q.oninput=find;find()})()"""
 
@@ -1006,9 +1017,10 @@ def subscription(kept, chrome):
     def row(r):
         total, cats = r.get("sub"), groups(r)
         width = min(100, max(2, math.log10(1 + total) / math.log10(301) * 100)) if total else 0
-        missing = "Not published" if r["close"] < today else "No figure yet"
+        gone = not total and open_but_gone(r)
+        missing = "Not published" if r["close"] < today else "Not available" if gone else "No figure yet"
         fig = f"{total:.2f}×" if total else f"<small>{missing}</small>"
-        none = "Not published" if total else missing
+        none = missing
         cell = lambda label, value: f"<div><small>{label}</small>{value}</div>"
         cells = "".join(f'<div class="sx-g"><small>{n}</small>{f"{cats[k]:.2f}×" if cats.get(k) is not None else none}</div>'
                         for k, n in (("qib", "QIB"), ("nii", "NII"), ("retail", "Retail")))
@@ -1021,7 +1033,7 @@ def subscription(kept, chrome):
                 f'<summary><span class="sx-no"></span><span class="nmx">{mark(r["slug"], r["name"])}<span><a href="/ipo/{r["slug"]}/">{esc(r["name"])}</a><span class="sx-tag">{"SME" if r.get("sme") else "Mainboard"}</span></span></span>'
                 f'<span class="sx-track"><i{" class=low" if total and total < 1 else ""} style="width:{width:.0f}%"></i></span>'
                 f'<span><span class="sx-fig">{fig}</span><span class="sx-when">Opens {day(r["open"])}</span></span></summary>'
-                f'<div class="sx-more">{cells}<p><a href="/ipo/{r["slug"]}/">{esc(r["name"])} IPO: full details</a></p></div></details>')
+                f'<div class="sx-more">{cells}{f"<p>{NO_SOURCE}</p>" if gone else ""}<p><a href="/ipo/{r["slug"]}/">{esc(r["name"])} IPO: full details</a></p></div></details>')
 
     state = lambda r: "soon" if r["open"] > today else "open" if r["close"] >= today else "closed"
     order = sorted(shown, key=lambda r: (r.get("sub") or 0), reverse=True)
@@ -1142,6 +1154,8 @@ def main():
         kept[s] = row
         links[re.sub(r"[^a-z0-9]+", "-", f"{r['name']}-{r['open']}".lower())] = s
     kept = {s: {k: v for k, v in r.items() if k not in BANNED} for s, r in kept.items()}
+    GONE.clear()
+    GONE.update(set(kept) - set(links.values()))
     companies = json.loads((ROOT / "companies.json").read_text())
     for s, co in companies.items():
         p = co.get("logo") or ""
@@ -1179,6 +1193,7 @@ def main():
     (ROOT / "index.html").write_text(re.sub(r'<meta property="og:image".*', lambda _: picture(chrome, "home"), home, count=1))
     (ROOT / "llms.txt").write_text(llms(kept))
     urls = [f"{SITE}/"] + [f"{SITE}/{p}/" for p in INFO] + [f"{SITE}/ipo/calculator/", f"{SITE}/ipo/allotment/", f"{SITE}/ipo/calendar/", f"{SITE}/ipo/upcoming/", f"{SITE}/ipo/sme/", f"{SITE}/ipo/subscription/"] + [f"{SITE}/ipo/{s}/" for s in sorted(kept)]
+    urls += [f"{SITE}/blog/"] + [f"{SITE}/blog/{p.parent.name}/" for p in sorted(ROOT.glob("blog/*/index.html"))]
     changed = lastmod(urls)
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                       + "".join(f"<url><loc>{u}</loc><lastmod>{changed[u]}</lastmod></url>" for u in urls) + "</urlset>\n")

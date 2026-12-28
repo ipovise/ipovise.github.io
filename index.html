@@ -163,7 +163,8 @@ const m=document.getElementById('m');
 const HOME=document.title;
 const BOX=document.getElementById('sum')?.outerHTML||'';   // the dated summary written by the site build
 let DATA,K='now',D=1,OPEN=false;
-const NOW=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+const istDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+let NOW=istDay();
 const TAGS=[['open','Opens today','var(--accent)'],['close','Closing today','var(--bad)'],['allot','Allotment today','var(--warn)'],['list','Listing today','var(--good)']];
 const STATE={soon:'Upcoming',open:'Open',closed:'Closed',listed:'Listed'};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
@@ -176,7 +177,7 @@ const size=n=>n==null?dash('Issue size not published yet'):money(n)+' Cr';
 const price=o=>o.price==null?dash('Price not announced yet'):o.low&&o.low<o.price?`${inr(o.low)} to ${inr(o.price)}`:inr(o.price);
 const cost=o=>o.price&&o.lot?o.price*o.lot:null;
 const lotCost=o=>cost(o)==null?dash('Price or lot size not announced yet'):inr(cost(o));
-const demand=o=>o.sub!=null?o.sub.toFixed(2)+'x':dash(NOW<o.open?'Applications have not opened yet':'No demand figure published yet');
+const demand=o=>o.sub!=null?o.sub.toFixed(2)+'x':dash(NOW<o.open?'Applications have not opened yet':o.gone&&NOW<=o.close?'Our data source does not list this IPO at present':'No demand figure published yet');
 const led=o=>{if(o.sub==null)return '';const n=Math.max(1,Math.round(Math.min(1,Math.log10(1+o.sub)/Math.log10(151))*14)),c='var(--accent)';return `<span class="led" style="--c:${c}" aria-hidden="true">${Array.from({length:14},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join('')}</span>`};
 const modes=()=>`<div class="mode" role="group" aria-label="Page colours">${[['light','Light'],['dark','Dark']].map(([k,n])=>`<button data-mode="${k}" aria-pressed="${theme()===k}">${n}</button>`).join('')}</div>`;
 const gain=o=>o.listed_pct==null?'':`<span class="sub" style="color:var(--${o.listed_pct<0?'bad':'good'})">${o.listed_pct>0?'+':''}${o.listed_pct}% at listing</span>`;
@@ -310,7 +311,7 @@ function detail(o){
 let back=0,PAGES={};
 // an IPO the daily data stops carrying stays in the list, from the saved copy
 function keepDropped(d,kept){const have=new Set(d.ipos.map(o=>PAGES[slug(o)]||o.name));
- Object.values(kept).filter(k=>!have.has(k.slug)&&!have.has(k.name)).forEach(k=>{d.ipos.push(k);PAGES[slug(k)]=k.slug})}
+ Object.values(kept).filter(k=>!have.has(k.slug)&&!have.has(k.name)).forEach(k=>{k.gone=true;d.ipos.push(k);PAGES[slug(k)]=k.slug})}
 const href=o=>PAGES[slug(o)]?`/ipo/${PAGES[slug(o)]}/`:'#'+slug(o);
 function draw(){if(!DATA)return;const id=location.hash.slice(1),o=DATA.ipos.find(i=>slug(i)===id);if(o&&PAGES[id])return location.replace(href(o));m.innerHTML=o?detail(o):list();document.title=o?o.name+' IPO: dates, price, lot size | ipovise':HOME}
 // all three files are asked for at once, so the page is drawn sooner
@@ -346,6 +347,9 @@ darkQ.addEventListener('change',()=>{document.documentElement.dataset.theme=them
 addEventListener('hashchange',()=>{draw();scrollTo(0,location.hash.length>1?0:back)});
 addEventListener('click',e=>{if(e.target.closest('td a,.c a'))back=scrollY},true);
 setInterval(()=>{if(!['INPUT','SELECT'].includes(document.activeElement.tagName))load()},9e5);load();
+// a page left open past midnight moves to the new day
+const roll=()=>{if(istDay()===NOW||['INPUT','SELECT'].includes(document.activeElement.tagName))return;NOW=istDay();draw();load()};
+setInterval(roll,6e4);addEventListener('visibilitychange',roll);
 </script><script>
 // decorative still price line behind the whole page (not market data)
 (()=>{const c=document.getElementById('bg'),g=c.getContext('2d');if(!g)return;

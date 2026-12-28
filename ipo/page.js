@@ -1,12 +1,14 @@
 const $=i=>document.getElementById(i),B=document.body.dataset;
-const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+const ist=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),today=ist();
+const roll=()=>{if(ist()!==today&&!/INPUT|SELECT/.test(document.activeElement.tagName))location.reload()};
+setInterval(roll,6e4);addEventListener('visibilitychange',roll);
 const gap=d=>Math.round((Date.parse(d)-Date.parse(today))/864e5),days=n=>n===1?'1 day':n+' days';
 const long=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
 function now(){const o=B.open,c=B.close,a=B.allot,l=B.list;let st='Closed',t,big,d='';
  if(today<o){st='Upcoming';t='Applications open in';big=days(gap(o));d=long(o)}
  else if(today<=c){st='Open';t='Applications close';big=gap(c)?'in '+days(gap(c)):'today';d=long(c)}
  else if(a&&today<=a){t='Allotment';big=gap(a)?'in '+days(gap(a)):'today';d=long(a)}
- else if(l&&today<l){t='Listing';big='in '+days(gap(l));d=long(l)}
+ else if(l&&(today<l||(today===l&&!B.gain))){t='Listing';big=gap(l)?'in '+days(gap(l)):'today';d=long(l)}
  else if(l){st='Listed';t='Listing result';big=B.gain?(+B.gain>0?'+':'')+B.gain+'%':'Listed';d=B.gain?'Against the issue price, on '+long(l):'Listed on '+long(l)}
  else{t='Applications';big='Closed';d='Listing date is not announced yet'}
  $('st').textContent=st;$('st').className=st==='Open'?'live':'';$('when').textContent=t;$('big').textContent=big;$('date').textContent=d;

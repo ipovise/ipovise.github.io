@@ -31,7 +31,7 @@ POSTS = [
 
 STYLE = """main{padding-bottom:40px}.bloghead{background:#1d1f23;color:#fff;margin:0 calc(50% - 50vw);padding:30px max(24px,calc(50vw - 596px))}.bloghead h1{font-size:clamp(28px,6vw,40px)}.bloghead p{color:#3ddc84;margin-top:4px}
 .posts{list-style:none;margin-top:16px}.posts li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px 20px;border-top:1px solid var(--line);padding:20px 0}.posts li:first-child{border-top:0}.posts b{font:600 22px/1 var(--mono);color:var(--strong)}.posts span{display:block;font-size:12px;color:var(--mute)}.posts h2{margin:0;font-size:18px}.posts h2 a{color:var(--ink)}.posts p{max-width:68ch;margin:4px 0 0}
-.post{margin-top:20px;max-width:720px}.post .tag{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--strong)}.post h2{margin:6px 0 4px;font-size:30px}.post .meta{color:var(--mute);font-size:14px}.post p{margin:14px 0}
+.post{margin-top:20px;max-width:720px}.post .tag{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--strong)}.post h1{margin:6px 0 4px;font-size:30px}.post .meta{color:var(--mute);font-size:14px}.post p{margin:14px 0}
 .facts{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:18px 0;display:grid;gap:4px}.facts div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}.facts div:last-child{border-bottom:0}.facts b{text-align:right}
 .disc{font-size:13px;color:var(--mute)}
 @media(max-width:760px){main{padding:0 16px 32px}.bloghead{padding-left:16px;padding-right:16px}.posts li{grid-template-columns:1fr}}"""
@@ -68,7 +68,7 @@ def post(p, logo, v):
     paras = "".join(f"<p>{t}</p>" for t in p["body"])
     url = f"{build.SITE}/blog/{p['slug']}/"
     return (head(p["title"], p["summary"], url, v)
-            + f'<body><main>{header(logo)}<article class="post"><span class="tag">{p["tag"]}</span><h2>{p["title"]}</h2>'
+            + f'<body><main>{header(logo)}<article class="post"><span class="tag">{p["tag"]}</span><h1>{p["title"]}</h1>'
             f'<p class="meta">By the ipovise team · Last updated {p["date"]}</p>'
             f'<div class="facts">{rows}</div>{paras}'
             '<p class="disc">Information only, not investment advice. ipovise is not SEBI registered. Check the prospectus before you apply. '
