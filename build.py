@@ -879,7 +879,8 @@ def picture(chrome, name):
             '<meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">')
 
 
-LIST_JS = """(()=>{const t=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});let board='';
+LIST_JS = """(()=>{const ist=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),t=ist();let board='';
+const roll=()=>{if(ist()!==t&&document.activeElement.tagName!=='INPUT')location.reload()};setInterval(roll,6e4);addEventListener('visibilitychange',roll);
 const draw=()=>{document.querySelectorAll('.ls').forEach(s=>{let n=0;s.querySelectorAll('.lr[data-o]').forEach(r=>{r.hidden=(s.dataset.soon&&r.dataset.o<=t)||(board&&r.dataset.b!==board);if(!r.hidden)n++});s.querySelector('.lr.lh').hidden=!n;s.querySelector('.none').hidden=!!n});
 document.querySelectorAll('[data-board]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.board===board))};
 document.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{board=b.dataset.board;draw()});
