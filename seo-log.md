@@ -10,7 +10,7 @@ Daily check. Search results come from a US-based web search, not Google India: a
 | 2026-12-27 | 53/53 (repository files; live site blocked for the checker) | None found in files | 11 (41 IPO pages) | 0 of 5 | 0 of 8 |
 | 2026-12-28 | 54/54 (repository files; live site blocked for the checker) | None found in files. No IPO with a future opening date left in the data | 11 (41 IPO pages) | 0 of 0 future (5 open today, all have reviews) | 0 of 8 |
 | 2026-12-29 | 56/56 (repository files; live site blocked for the checker) | None in page files. Automatic update ran only once between the 30-minute schedule change (2026-12-28 07:51 UTC) and this check | 11 (41 IPO pages) | 0 of 0 future (5 open, all have reviews) | 0 of 8 |
-| 2026-12-30 | 56/56 (repository files; live site blocked for the checker) | None found in files. Automatic update running and succeeding (latest run 2026-12-30 02:35 UTC) | 11 (41 IPO pages) | 0 of 0 future (5 close today, all have descriptions; 2 have long reviews) | 0 of 8 |
+| 2026-12-30 | 56/56 (repository files; live site blocked for the checker) | None found in files. Automatic update running and succeeding (latest run 2026-12-30 02:35 UTC) | 11 (41 IPO pages) | 0 of 0 future (5 close today, all have long reviews and descriptions) | 0 of 8 |
 
 ## Queries used on 2026-12-25
 Oswal Cables IPO date; Transline Technologies IPO price lot size; Conceptia Technologies IPO review; Utazzo Services IPO date; Shriram Food Industry IPO price lot size; Oswal Cables IPO review; upcoming SME IPO India; ipovise.
