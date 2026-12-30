@@ -321,7 +321,7 @@
 },
 "conceptia-technologies": {
 "allot": "2026-12-31",
-"at": "2026-12-29T20:05+05:30",
+"at": "2026-12-30T12:05+05:30",
 "cats": {
 "nii": 0.0,
 "qib": 0.0
@@ -336,7 +336,7 @@
 "size": 21.07,
 "slug": "conceptia-technologies",
 "sme": true,
-"sub": 195.63,
+"sub": 347.31,
 "symbol": "CONCEPTIA"
 },
 "dasra-healthcare": {
@@ -561,7 +561,7 @@
 "krishna-buildspace": {
 "allot": "2026-12-28",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_KBUILD.zip",
-"at": "2026-12-24T20:05+05:30",
+"at": "2026-12-30T12:05+05:30",
 "cats": {
 "nii": 10.031555555555556,
 "qib": 1.9044444444444444,
@@ -573,6 +573,7 @@
 "Mefcom Capital Markets Limited"
 ],
 "list": "2026-12-30",
+"listed_pct": 2.2,
 "lot": 110,
 "low": 129.0,
 "name": "Krishna Buildspace",
@@ -678,9 +679,10 @@
 },
 "maharaja-polyfab": {
 "allot": "2026-12-28",
-"at": "2026-12-24T18:05+05:30",
+"at": "2026-12-30T12:05+05:30",
 "close": "2026-12-24",
 "list": "2026-12-30",
+"listed_pct": 0.0,
 "lot": 1600,
 "name": "Maharaja Polyfab",
 "open": "2026-12-22",
@@ -906,11 +908,11 @@
 "oswal-cables": {
 "allot": "2026-12-31",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_OSWALCABLE.zip",
-"at": "2026-12-30T10:05+05:30",
+"at": "2026-12-30T12:05+05:30",
 "cats": {
-"nii": 1.9949705166604268,
-"qib": 0.4569049620742026,
-"retail": 1.7718889394020432
+"nii": 4.0321284163234745,
+"qib": 0.4635329148890358,
+"retail": 2.6793261619511153
 },
 "close": "2026-12-30",
 "face": 5.0,
@@ -950,14 +952,14 @@
 "split": {
 "big": [
 4273600.0,
-1.7258114938225384
+3.571520497940846
 ],
 "small": [
 2136800.0,
-2.5332885623362036
+4.953344253088731
 ]
 },
-"sub": 1.4516050402693825,
+"sub": 2.3505895195616593,
 "symbol": "OSWALCABLE"
 },
 "oyo": {
@@ -993,7 +995,7 @@
 "sagar-defence-engineering": {
 "allot": "2026-12-28",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_SDE.zip",
-"at": "2026-12-28T12:05+05:30",
+"at": "2026-12-30T12:05+05:30",
 "cats": {
 "nii": 1.7274334502828035,
 "qib": 1.395779471867234,
@@ -1008,6 +1010,7 @@
 "UBS Securities India Private Limited"
 ],
 "list": "2026-12-30",
+"listed_pct": 7.1,
 "lot": 153,
 "low": 93.0,
 "name": "Sagar Defence Engineering",
@@ -1079,11 +1082,11 @@
 },
 "shriram-food-industry": {
 "allot": "2026-12-31",
-"at": "2026-12-30T10:05+05:30",
+"at": "2026-12-30T12:05+05:30",
 "cats": {
-"nii": 14.27664874786941,
-"qib": 15.823422053231939,
-"retail": 2.3520608365019013
+"nii": 17.08871902451816,
+"qib": 15.999391634980988,
+"retail": 3.8147409016838676
 },
 "close": "2026-12-30",
 "face": 10.0,
@@ -1128,14 +1131,14 @@
 "split": {
 "big": [
 5084667.0,
-19.66373019118066
+22.580778642927847
 ],
 "small": [
 2542333.0,
-3.5024837422949706
+6.104597627454782
 ]
 },
-"sub": 5.937454545454545,
+"sub": 7.778973484848485,
 "symbol": "SFIL"
 },
 "sillverton-industries": {
@@ -1281,7 +1284,7 @@
 "supreet-chemicals": {
 "allot": "2026-12-28",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_SUPREET.zip",
-"at": "2026-12-24T20:05+05:30",
+"at": "2026-12-30T12:05+05:30",
 "cats": {
 "nii": 118.5160873697855,
 "qib": 27.379693538636975,
@@ -1293,6 +1296,7 @@
 "IIFL Capital Services Limited"
 ],
 "list": "2026-12-30",
+"listed_pct": 7.7,
 "lot": 105,
 "low": 134.0,
 "name": "Supreet Chemicals",
@@ -1406,11 +1410,11 @@
 "transline-technologies": {
 "allot": "2026-12-31",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_TRANSLINE.zip",
-"at": "2026-12-30T10:05+05:30",
+"at": "2026-12-30T12:05+05:30",
 "cats": {
-"nii": 9.690134535610248,
-"qib": 0.790170151005157,
-"retail": 2.376693944353519
+"nii": 15.076934605605821,
+"qib": 0.967544699379304,
+"retail": 3.757201000524967
 },
 "close": "2026-12-30",
 "face": 2.0,
@@ -1450,14 +1454,14 @@
 "split": {
 "big": [
 1619150.0,
-12.067591019979618
+18.015077046598524
 ],
 "small": [
 809575.0,
-4.9352215668715065
+9.200649723620419
 ]
 },
-"sub": 3.4905672729518575,
+"sub": 5.385813544143532,
 "symbol": "TRANSLINE"
 },
 "ujin-pharma": {
