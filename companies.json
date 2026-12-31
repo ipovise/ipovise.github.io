@@ -367,5 +367,44 @@
  "yogiraj-powertech": {
   "about": "Does turnkey electrical, mechanical and automation projects, mainly for public sector infrastructure.",
   "logo": "/logos/yogiraj-powertech.png"
+ },
+ "nexa-defence": {
+  "value_cr": 153,
+  "rhp": "https://nexaindia.com/assets/documents/RHP_Nexa_Defence.pdf",
+  "web": "https://nexaindia.com/",
+  "logo": "/logos/nexa-defence.png",
+  "about": "Nexa Defence designs and makes ground support equipment, test rigs and test equipment for India's defence and aerospace users, from two factories in the Panvel area of Maharashtra. It took over a business that began in FY2015.",
+  "registrar": "Bigshare Services",
+  "lead": [
+   "Diggi Corporate Advisors"
+  ],
+  "quota": [
+   [
+    "Anchor investors",
+    "Big funds, filled before opening",
+    938000
+   ],
+   [
+    "QIB",
+    "Without anchor",
+    628000
+   ],
+   [
+    "NII / HNI",
+    "More than the smallest individual application",
+    486000
+   ],
+   [
+    "Retail",
+    "Smallest application",
+    1110000
+   ],
+   [
+    "Market maker",
+    "Reserved, not open to the public",
+    202000
+   ]
+  ],
+  "quota_note": "Share counts from the Red Herring Prospectus dated 30 December 2026."
  }
 }
