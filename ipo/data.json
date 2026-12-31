@@ -905,6 +905,19 @@
 "sme": true,
 "sub": 1.12
 },
+"nexa-defence": {
+"allot": "2027-01-12",
+"at": "2026-12-31T10:05+05:30",
+"close": "2027-01-11",
+"list": "2027-01-14",
+"lot": 1000,
+"name": "Nexa Defence",
+"open": "2027-01-07",
+"price": 125.0,
+"size": 42.05,
+"slug": "nexa-defence",
+"sme": true
+},
 "oswal-cables": {
 "allot": "2026-12-31",
 "anchor_doc": "https://nsearchives.nseindia.com/content/ipo/ANCHOR_OSWALCABLE.zip",
