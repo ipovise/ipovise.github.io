@@ -12,6 +12,7 @@ Daily check. Search results come from a US-based web search, not Google India: a
 | 2026-12-29 | 56/56 (repository files; live site blocked for the checker) | None in page files. Automatic update ran only once between the 30-minute schedule change (2026-12-28 07:51 UTC) and this check | 11 (41 IPO pages) | 0 of 0 future (5 open, all have reviews) | 0 of 8 |
 | 2026-12-30 | 56/56 (repository files; live site blocked for the checker) | None found in files. Automatic update running and succeeding (latest run 2026-12-30 02:35 UTC) | 11 (41 IPO pages) | 0 of 0 future (5 close today, all have long reviews and descriptions) | 0 of 8 |
 | 2026-12-31 | 56/56 (repository files; live site blocked for the checker) | None found in files. Automatic update succeeding (latest run 2026-12-31 02:35 UTC). No IPO open or with a future opening date; 5 closed yesterday, allotment today, listing 2027-01-04 | 11 (41 IPO pages) | 0 of 0 future (the 5 awaiting listing all have long reviews and descriptions) | 0 of 8 |
+| 2027-01-01 | 57/57 (repository files; live site blocked for the checker) | None found in files. Automatic update succeeding (latest run 2027-01-01 02:35 UTC) | 12 (42 IPO pages) | 0 of 1 (Nexa Defence opens 2027-01-07 and has a long review) | 0 of 8 |
 
 ## Queries used on 2026-12-25
 Oswal Cables IPO date; Transline Technologies IPO price lot size; Conceptia Technologies IPO review; Utazzo Services IPO date; Shriram Food Industry IPO price lot size; Oswal Cables IPO review; upcoming SME IPO India; ipovise.
@@ -35,3 +36,6 @@ Same 8 queries as 2026-12-25. One extra check limited to ipovise.in (not counted
 
 ## Queries used on 2026-12-31
 Same 8 queries as 2026-12-25. One extra check limited to ipovise.in (not counted) returned the home page only. One extra search found no IPO with a January 2027 opening date yet. Also seen: rupeezy.in, indmoney.com, research360.in.
+
+## Queries used on 2027-01-01
+Changed because a new IPO is coming: Nexa Defence IPO date; Nexa Defence IPO price lot size; Nexa Defence IPO review; Oswal Cables IPO review; Transline Technologies IPO price lot size; Conceptia Technologies IPO review; upcoming SME IPO India January 2027; ipovise. One extra check limited to ipovise.in (not counted) returned the home page only. No Nexa Defence result seen showed the 7 January opening date or a price. Also seen: ipoplatform.com, ipoguru.in, investorgain.com, finology.in, dhan.co.
